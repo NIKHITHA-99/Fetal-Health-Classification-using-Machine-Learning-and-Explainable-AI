@@ -1,0 +1,13 @@
+# Virtual environment
+.venv/
+
+# Raw data (not committed)
+data/raw/*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
