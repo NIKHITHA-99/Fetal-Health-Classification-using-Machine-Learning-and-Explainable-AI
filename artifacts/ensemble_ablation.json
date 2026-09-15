@@ -1,0 +1,107 @@
+{
+  "oof_macro_auc_ovr": {
+    "xgb": 0.9888103598220589,
+    "rf": 0.9852928824824475,
+    "svm": 0.9714306146143382
+  },
+  "oof_macro_f1": {
+    "xgb": 0.9244170173026611,
+    "rf": 0.9036148251504413,
+    "svm": 0.8128590855512937
+  },
+  "weight_schemes": {
+    "auc": [
+      0.33569818167237,
+      0.3345040085579279,
+      0.3297978097697022
+    ],
+    "f1": [
+      0.3500398322020826,
+      0.3421628722217857,
+      0.3077972955761316
+    ],
+    "softmax": [
+      0.736813007879156,
+      0.26040146381640655,
+      0.002785528304437353
+    ],
+    "rank": [
+      0.5,
+      0.3333333333333333,
+      0.16666666666666666
+    ]
+  },
+  "ranked_table": [
+    {
+      "model": "ensemble_xgb_rf",
+      "mean_f1": 0.9248978004461754,
+      "std": 0.006927871707365697,
+      "delta_vs_best_base": 0.00019780044617545567,
+      "source": "ensemble"
+    },
+    {
+      "model": "ensemble_softmax",
+      "mean_f1": 0.9247079064465138,
+      "std": 0.007798392727210599,
+      "delta_vs_best_base": 7.90644651382788e-06,
+      "source": "ensemble"
+    },
+    {
+      "model": "xgboost",
+      "mean_f1": 0.9246800272736995,
+      "std": null,
+      "delta_vs_best_base": -1.9972726300498955e-05,
+      "source": "base"
+    },
+    {
+      "model": "ensemble_rank",
+      "mean_f1": 0.9233876110821712,
+      "std": 0.010383538996140404,
+      "delta_vs_best_base": -0.0013123889178288106,
+      "source": "ensemble"
+    },
+    {
+      "model": "ensemble_auc",
+      "mean_f1": 0.9197148050994951,
+      "std": 0.009521225658459313,
+      "delta_vs_best_base": -0.0049851949005048635,
+      "source": "ensemble"
+    },
+    {
+      "model": "ensemble_equal",
+      "mean_f1": 0.9197148050994951,
+      "std": 0.009521225658459313,
+      "delta_vs_best_base": -0.0049851949005048635,
+      "source": "ensemble"
+    },
+    {
+      "model": "ensemble_f1",
+      "mean_f1": 0.9189610902444258,
+      "std": 0.008371163465236442,
+      "delta_vs_best_base": -0.0057389097555741175,
+      "source": "ensemble"
+    },
+    {
+      "model": "ensemble_hard",
+      "mean_f1": 0.9078785131100098,
+      "std": 0.01335341847759192,
+      "delta_vs_best_base": -0.01682148688999019,
+      "source": "ensemble"
+    },
+    {
+      "model": "random_forest",
+      "mean_f1": 0.9040705186203534,
+      "std": null,
+      "delta_vs_best_base": -0.020629481379646597,
+      "source": "base"
+    },
+    {
+      "model": "svm",
+      "mean_f1": 0.8137065432364651,
+      "std": null,
+      "delta_vs_best_base": -0.11099345676353489,
+      "source": "base"
+    }
+  ],
+  "best_base_f1_reference": 0.9247
+}
