@@ -1,0 +1,36 @@
+{
+  "xgboost": {
+    "best_params": {
+      "clf__colsample_bytree": 0.9088912818519365,
+      "clf__learning_rate": 0.11274830651868056,
+      "clf__max_depth": 7,
+      "clf__min_child_weight": 1,
+      "clf__n_estimators": 180,
+      "clf__subsample": 0.7800343042825855
+    },
+    "best_cv_macro_f1": 0.9246800272736995,
+    "mean_train_score_at_best": 0.9993768294811487,
+    "fit_time_seconds": 5.560073137283325
+  },
+  "random_forest": {
+    "best_params": {
+      "clf__max_depth": 20,
+      "clf__max_features": "log2",
+      "clf__min_samples_leaf": 1,
+      "clf__min_samples_split": 3,
+      "clf__n_estimators": 267
+    },
+    "best_cv_macro_f1": 0.9040705186203534,
+    "mean_train_score_at_best": 0.9824157529656181,
+    "fit_time_seconds": 7.86339807510376
+  },
+  "svm": {
+    "best_params": {
+      "clf__C": 78.86714129990483,
+      "clf__gamma": 0.041380401125610165
+    },
+    "best_cv_macro_f1": 0.8137065432364651,
+    "mean_train_score_at_best": 0.8448771565918332,
+    "fit_time_seconds": 4.801377773284912
+  }
+}

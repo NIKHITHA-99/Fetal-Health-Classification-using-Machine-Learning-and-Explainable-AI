@@ -75,6 +75,27 @@ def get_split():
     return X_train, X_test, y_train, y_test
 
 
+def load_train_split():
+    """Load ONLY the training split from data/processed/ (no test files touched).
+
+    Returns (X_train, y_train) with the orig_index column dropped and the
+    original dataframe index restored.
+    """
+    X_train = pd.read_csv(PROCESSED_DIR / "X_train.csv")
+    y_train = pd.read_csv(PROCESSED_DIR / "y_train.csv")
+
+    X_train = X_train.set_index(INDEX_COL)
+    X_train.index.name = None
+    X_train = X_train[FEATURES]
+
+    y_train = y_train.set_index(INDEX_COL)
+    y_train.index.name = None
+    y_series = y_train[TARGET].astype(int)
+    y_series.name = TARGET
+
+    return X_train, y_series
+
+
 def _save_with_index(frame: pd.DataFrame, path: Path) -> None:
     out = frame.copy()
     out.insert(0, INDEX_COL, out.index)
