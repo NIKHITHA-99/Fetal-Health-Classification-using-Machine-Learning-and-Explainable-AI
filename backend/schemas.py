@@ -1,0 +1,161 @@
+"""Pydantic v2 schemas.
+
+The input model `CTGFeatures` is built programmatically with `create_model` so
+its per-field `ge`/`le` bounds come directly from the training-set ranges
+(feature_stats()), not hardcoded numbers. Field attribute names are Python-safe
+aliases of the raw CSV column names (only "baseline value" differs); the JSON
+API uses the raw feature names via aliases.
+"""
+
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, create_model
+
+from artifacts import example_cases, feature_stats
+from constants import CLASS_NAMES, FEATURES
+from feature_meta import FEATURE_META, safe_name
+
+
+def _build_ctg_features_model():
+    stats = feature_stats()
+    fields: dict[str, Any] = {}
+    for feat in FEATURES:
+        s = stats[feat]
+        fields[safe_name(feat)] = (
+            float,
+            Field(
+                ...,
+                ge=s["min"],
+                le=s["max"],
+                alias=feat,
+                description=f"{FEATURE_META[feat]['description']} "
+                f"(unit: {FEATURE_META[feat]['unit']}; train range "
+                f"{s['min']:.4g}..{s['max']:.4g})",
+            ),
+        )
+
+    # A real, in-bounds example payload (the cached Pathological demo case),
+    # keyed by the raw feature names so Swagger's "Try it out" works as-is.
+    example = {f: float(v) for f, v in example_cases()["Pathological"]["feature_values"].items()}
+
+    config = ConfigDict(populate_by_name=True, json_schema_extra={"example": example})
+    return create_model("CTGFeatures", __config__=config, **fields)
+
+
+CTGFeatures = _build_ctg_features_model()
+
+
+def features_to_row(features: "CTGFeatures") -> dict:
+    """Return a dict keyed by the raw feature names, ordered like FEATURES."""
+    dumped = features.model_dump(by_alias=True)
+    return {feat: dumped[feat] for feat in FEATURES}
+
+
+# ---------- response models ----------
+
+class ShapItem(BaseModel):
+    feature: str
+    value: float = Field(..., description="The input feature value.")
+    shap_value: float = Field(..., description="SHAP contribution for the predicted class.")
+
+
+class PredictResponse(BaseModel):
+    predicted_class: int
+    predicted_label: str
+    probabilities: dict[str, float]
+    confidence: float
+    shap_values: list[ShapItem] = Field(..., description="Per-feature SHAP for the predicted class.")
+    base_value: float = Field(..., description="Expected value (base) for the predicted class.")
+    inference_time_ms: float
+
+
+class BatchRequest(BaseModel):
+    samples: list[CTGFeatures] = Field(..., max_length=500, min_length=1)
+
+
+class BatchPrediction(BaseModel):
+    index: int
+    predicted_class: int
+    predicted_label: str
+    probabilities: dict[str, float]
+    confidence: float
+
+
+class BatchResponse(BaseModel):
+    n: int
+    predictions: list[BatchPrediction]
+    class_summary: dict[str, int]
+    inference_time_ms: float
+
+
+class ClassShap(BaseModel):
+    class_label: str
+    base_value: float
+    shap_values: list[ShapItem]
+
+
+class ExplainResponse(BaseModel):
+    predicted_class: int
+    predicted_label: str
+    probabilities: dict[str, float]
+    per_class: list[ClassShap] = Field(..., description="SHAP for all three classes.")
+    inference_time_ms: float
+
+
+class MetricsResponse(BaseModel):
+    n_test: int
+    baseline: str
+    ranked_table: list[dict[str, Any]]
+    confusion_matrices: dict[str, list[list[int]]]
+    classification_reports: dict[str, dict[str, Any]]
+
+
+class GlobalExplainResponse(BaseModel):
+    kernel_ranking: list[dict[str, Any]]
+    tree_ranking: list[dict[str, Any]]
+    top10_comparison: list[dict[str, str]]
+    spearman_rho: float
+    spearman_p_value: float
+
+
+class ExampleCase(BaseModel):
+    name: str
+    feature_values: dict[str, float]
+    true_label: str
+    predicted_label: str
+    probabilities: dict[str, float]
+
+
+class ExamplesResponse(BaseModel):
+    examples: list[ExampleCase]
+
+
+class FeatureMeta(BaseModel):
+    name: str
+    label: str
+    description: str
+    unit: str
+    min: float
+    max: float
+    median: float
+    group: str
+
+
+class FeaturesResponse(BaseModel):
+    groups: list[str]
+    features: list[FeatureMeta]
+
+
+class HealthResponse(BaseModel):
+    status: str
+    model_loaded: bool
+    model_name: str
+    classes: list[str]
+    versions: dict[str, str]
+
+    model_config = ConfigDict(protected_namespaces=())
+
+
+class ErrorResponse(BaseModel):
+    error: str
+    detail: str
