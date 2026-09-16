@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens. Dark is the default (:root); light is applied via the
+ * `.light` class on <html> by the theme toggle.
+ *
+ * Semantic colors (--normal / --suspect / --pathological) are reserved
+ * EXCLUSIVELY for class identity and must never be used for generic UI state.
+ */
+:root {
+  --bg: #0a0e14;
+  --surface: #11161f;
+  --surface-2: #161c27;
+  --border: #1f2733;
+  --text: #e6edf3;
+  --text-muted: #7d8894;
+
+  --accent: #14b8a6;
+
+  --normal: #10b981;
+  --suspect: #f59e0b;
+  --pathological: #ef4444;
+}
+
+html.light {
+  --bg: #fafbfc;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --border: #e1e6eb;
+  --text: #0a0e14;
+  --text-muted: #5a6472;
+
+  /* Accent and semantic colors are identical across themes. */
+  --accent: #14b8a6;
+  --normal: #10b981;
+  --suspect: #f59e0b;
+  --pathological: #ef4444;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  body {
+    /* Base size is 14px, not 16px. */
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+
+  /* Every number, metric, probability and axis label is monospaced. */
+  .tabular,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
