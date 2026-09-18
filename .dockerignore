@@ -1,0 +1,31 @@
+# Dependencies and virtualenvs -- reinstalled inside the image
+node_modules/
+frontend/node_modules/
+.venv/
+venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Build output -- produced inside the image
+dist/
+frontend/dist/
+frontend/dist-ssr/
+*.tsbuildinfo
+
+# VCS, editors, OS
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+
+# Raw data is not needed at inference time (only data/processed/ is copied)
+data/raw/
+
+# Docs and notebooks play no part in the runtime image
+docs/
+notebooks/
+*.md

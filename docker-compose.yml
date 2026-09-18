@@ -1,0 +1,38 @@
+# Fetal health CTG classifier -- backend inference API + static frontend.
+#
+#   docker compose up --build     then open http://localhost:5173
+services:
+  backend:
+    build:
+      # Repo root: the image needs src/, models/, artifacts/ and data/processed/.
+      context: .
+      dockerfile: backend/Dockerfile
+    image: fetal-health-backend:1.0.0
+    container_name: fetal-health-backend
+    ports:
+      - "8000:8000"
+    healthcheck:
+      # /api/health reports model_loaded, so this goes healthy only once the
+      # ensemble is loaded AND the SHAP explainer has been warmed in lifespan.
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/health', timeout=5).status == 200 else 1)"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Relative API base -> nginx proxies /api to the backend service.
+        VITE_API_URL: ""
+    image: fetal-health-frontend:1.0.0
+    container_name: fetal-health-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
