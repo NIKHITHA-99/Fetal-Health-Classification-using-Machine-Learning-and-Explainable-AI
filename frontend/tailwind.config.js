@@ -14,6 +14,8 @@ export default {
           muted: "var(--text-muted)",
         },
         accent: "var(--accent)",
+        // Non-semantic amber for out-of-distribution warnings only.
+        warning: "var(--warning)",
         // Semantic colors: reserved EXCLUSIVELY for class identity.
         normal: "var(--normal)",
         suspect: "var(--suspect)",

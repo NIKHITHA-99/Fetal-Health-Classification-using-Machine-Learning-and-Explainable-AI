@@ -27,8 +27,16 @@ API_VERSION = "1.0.0"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Build the engine once (loads ensemble_softmax + KernelExplainer background).
-    app.state.engine = InferenceEngine()
+    # Build the engine once (loads ensemble_softmax + KernelExplainer background)
+    # and warm the explainer so the first request is fast, not cold.
+    import logging
+
+    engine = InferenceEngine()
+    warm_ms = engine.warmup()
+    logging.getLogger("uvicorn").info(
+        "InferenceEngine ready (model=%s, warmup=%.1fms)", engine.model_name, warm_ms
+    )
+    app.state.engine = engine
     yield
     app.state.engine = None
 
