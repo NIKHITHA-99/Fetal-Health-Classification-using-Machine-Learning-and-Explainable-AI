@@ -9,6 +9,7 @@ are never rebuilt per call.
 import threading
 import time
 import warnings
+from pathlib import Path
 
 warnings.filterwarnings(
     "ignore", message="The `probability` parameter was deprecated", category=FutureWarning
@@ -21,7 +22,12 @@ import numpy as np
 import pandas as pd
 import shap
 
-from artifacts import example_cases, load_model, load_x_train
+from artifacts import (
+    abstention_json,
+    example_cases,
+    load_model,
+    load_x_train,
+)
 from constants import CLASS_NAMES, FEATURES
 
 PRIMARY_MODEL = "ensemble_softmax"
@@ -61,6 +67,18 @@ class InferenceEngine:
         # correct fix; at ~122ms per explanation that caps throughput at about
         # 8 req/s, which is fine for this workload.
         self._shap_lock = threading.Lock()
+
+        # ---- FC4: calibrated model + abstention threshold ----
+        # Which calibrated variant and which tau were chosen is a decision made
+        # offline (src/evaluate_calibration.py picks the variant, src/abstention.py
+        # picks tau); the API reads that decision rather than re-deriving it.
+        abst = abstention_json()
+        self.calibration_variant = abst["model_variant"]
+        self.calibrated_model_file = abst["model_file"]
+        self.tau = float(abst["chosen"]["tau"])
+        self.margin_definition = abst["margin_definition"]
+        # model_file is repo-relative, e.g. "models/ensemble_softmax_isotonic.pkl"
+        self.calibrated_model = load_model(Path(self.calibrated_model_file).stem)
 
     def warmup(self) -> float:
         """Run one throwaway explanation on the cached Pathological example so the
@@ -108,6 +126,45 @@ class InferenceEngine:
             "base_value": float(self.expected_value[pred]),
             "inference_time_ms": round(elapsed, 3),
         }
+
+    def predict_calibrated(self, row: dict) -> dict:
+        """predict_one() plus calibrated probabilities and the abstention decision.
+
+        The SHAP block is unchanged and still explains the UNCALIBRATED ensemble
+        that produced `predicted_label` -- calibration is a monotone reshaping of
+        the probability scale applied afterwards, and the explainer is built over
+        that base model. The abstention decision uses the CALIBRATED margin,
+        matching how tau was chosen in src/abstention.py.
+        """
+        base = self.predict_one(row)
+
+        t0 = time.perf_counter()
+        X = self._frame([row])
+        cal_proba = np.asarray(self.calibrated_model.predict_proba(X)[0], dtype=float)
+        cal_elapsed = (time.perf_counter() - t0) * 1000.0
+
+        order = np.sort(cal_proba)
+        margin = float(order[-1] - order[-2])
+        cal_pred = int(np.argmax(cal_proba))
+        abstain = bool(margin < self.tau)
+
+        base.update({
+            "calibrated_probabilities": {
+                CLASS_NAMES[c]: float(cal_proba[c]) for c in range(len(CLASS_NAMES))
+            },
+            "calibrated_predicted_class": cal_pred,
+            "calibrated_predicted_label": CLASS_NAMES[cal_pred],
+            "calibrated_confidence": float(cal_proba[cal_pred]),
+            "margin": margin,
+            "abstain": abstain,
+            "tau": self.tau,
+            "recommended_action": (
+                "refer to specialist" if abstain else "auto-classify"
+            ),
+            "calibration_variant": self.calibration_variant,
+            "calibration_time_ms": round(cal_elapsed, 3),
+        })
+        return base
 
     def explain_one(self, row: dict) -> dict:
         t0 = time.perf_counter()

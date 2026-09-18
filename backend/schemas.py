@@ -69,6 +69,44 @@ class PredictResponse(BaseModel):
     inference_time_ms: float
 
 
+class CalibratedPredictResponse(PredictResponse):
+    """PredictResponse (SHAP fields intact) + calibration and abstention."""
+
+    calibrated_probabilities: dict[str, float] = Field(
+        ..., description="Probabilities from the chosen calibrated model."
+    )
+    calibrated_predicted_class: int
+    calibrated_predicted_label: str
+    calibrated_confidence: float
+    margin: float = Field(
+        ..., description="Top calibrated probability minus the second-highest."
+    )
+    abstain: bool = Field(
+        ..., description="True when margin < tau: refer for specialist review."
+    )
+    tau: float = Field(..., description="Recommended abstention threshold.")
+    recommended_action: str
+    calibration_variant: str
+    calibration_time_ms: float
+
+
+class CalibrationResponse(BaseModel):
+    """Everything the frontend needs to render the calibration story."""
+
+    calibration: dict[str, Any] = Field(
+        ..., description="artifacts/calibration.json -- ECE/Brier table and reliability bins."
+    )
+    abstention: dict[str, Any] = Field(
+        ..., description="artifacts/abstention.json -- chosen tau and its stats."
+    )
+    abstention_sweep: list[dict[str, Any]] = Field(
+        ..., description="artifacts/abstention_sweep.csv -- one row per tau."
+    )
+    figures: dict[str, str] = Field(
+        ..., description="Repo-relative paths to the calibration/abstention PNGs."
+    )
+
+
 class BatchRequest(BaseModel):
     samples: list[CTGFeatures] = Field(..., max_length=500, min_length=1)
 

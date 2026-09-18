@@ -88,3 +88,30 @@ def tree_ranking() -> list[dict]:
 @lru_cache(maxsize=1)
 def example_cases() -> dict:
     return joblib.load(ARTIFACTS_DIR / "example_cases.pkl")
+
+
+# ---- FC4: calibration + abstention artifacts ----
+
+@lru_cache(maxsize=1)
+def calibration_json() -> dict:
+    """Test-set calibration report written by src/evaluate_calibration.py."""
+    import json
+
+    with open(ARTIFACTS_DIR / "calibration.json") as fh:
+        return json.load(fh)
+
+
+@lru_cache(maxsize=1)
+def abstention_json() -> dict:
+    """Chosen abstention threshold and its stats, from src/abstention.py."""
+    import json
+
+    with open(ARTIFACTS_DIR / "abstention.json") as fh:
+        return json.load(fh)
+
+
+@lru_cache(maxsize=1)
+def abstention_sweep() -> list[dict]:
+    """Full tau sweep (one row per threshold) from src/abstention.py."""
+    df = pd.read_csv(ARTIFACTS_DIR / "abstention_sweep.csv")
+    return df.where(pd.notnull(df), None).to_dict(orient="records")

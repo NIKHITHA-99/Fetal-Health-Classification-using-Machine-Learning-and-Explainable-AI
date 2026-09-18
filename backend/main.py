@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from inference import InferenceEngine
-from routers import explain, metrics, predict
+from routers import calibration, explain, metrics, predict
 
 API_VERSION = "1.0.0"
 
@@ -34,7 +34,8 @@ async def lifespan(app: FastAPI):
     engine = InferenceEngine()
     warm_ms = engine.warmup()
     logging.getLogger("uvicorn").info(
-        "InferenceEngine ready (model=%s, warmup=%.1fms)", engine.model_name, warm_ms
+        "InferenceEngine ready (model=%s, warmup=%.1fms, calibrated=%s, tau=%.2f)",
+        engine.model_name, warm_ms, engine.calibration_variant, engine.tau,
     )
     app.state.engine = engine
     yield
@@ -89,3 +90,4 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 app.include_router(predict.router, prefix="/api")
 app.include_router(explain.router, prefix="/api")
 app.include_router(metrics.router, prefix="/api")
+app.include_router(calibration.router, prefix="/api")
