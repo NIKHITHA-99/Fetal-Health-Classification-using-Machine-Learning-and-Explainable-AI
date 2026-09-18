@@ -1,16 +1,23 @@
 import { Clock } from "lucide-react";
-import type { ClassName, ExplainResponse, PredictResponse, ShapItem } from "@/lib/api";
+import type {
+  CalibratedPredictResponse,
+  ClassName,
+  ExplainResponse,
+  PredictResponse,
+  ShapItem,
+} from "@/lib/api";
 import { CLASS_COLOR, CLASS_NAMES } from "@/lib/classColors";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { IndeterminateBar } from "@/components/ui/IndeterminateBar";
+import { AbstainBanner, AbstainExplanation, MarginReadout } from "./AbstainBanner";
 import { ClassBadgeBanner } from "./ClassBadgeBanner";
 import { PlainSummary } from "./PlainSummary";
 import { ProbabilityBars } from "./ProbabilityBars";
 import { ShapWaterfall } from "./ShapWaterfall";
 
 interface ResultsPanelProps {
-  predict: PredictResponse | null;
+  predict: CalibratedPredictResponse | null;
   explain: ExplainResponse | null;
   selectedClass: ClassName;
   onSelectClass: (c: ClassName) => void;
@@ -50,10 +57,26 @@ export function ResultsPanel({
       <IndeterminateBar active={loading} className="rounded-t-lg" />
 
       <div className="flex flex-col gap-4 px-4 pb-4">
-        <ClassBadgeBanner
-          label={predict?.predicted_label ?? null}
-          confidence={predict?.confidence ?? null}
-        />
+        {predict?.abstain ? (
+          <div className="flex flex-col gap-3">
+            <AbstainBanner margin={predict.margin} tau={predict.tau} />
+            <AbstainExplanation />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <ClassBadgeBanner
+              label={predict?.predicted_label ?? null}
+              confidence={predict?.confidence ?? null}
+            />
+            {predict ? (
+              <MarginReadout
+                margin={predict.margin}
+                tau={predict.tau}
+                calibratedConfidence={predict.calibrated_confidence}
+              />
+            ) : null}
+          </div>
+        )}
 
         {errorMsg ? (
           <div

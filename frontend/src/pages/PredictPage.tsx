@@ -4,7 +4,7 @@ import {
   useExamples,
   useExplain,
   useFeatures,
-  usePredict,
+  usePredictCalibrated,
   type ClassName,
   type CTGFeatures,
   type ExampleCase,
@@ -95,7 +95,7 @@ function PredictInterface({ features, groups, examples }: PredictInterfaceProps)
   const animRef = useRef<ReturnType<typeof animate> | null>(null);
 
   const debounced = useDebounce(values, 250);
-  const predict = usePredict();
+  const predict = usePredictCalibrated();
   const explain = useExplain();
 
   // Fire live prediction + explanation whenever the debounced inputs settle.

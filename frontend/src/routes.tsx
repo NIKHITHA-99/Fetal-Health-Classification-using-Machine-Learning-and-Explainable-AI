@@ -1,5 +1,13 @@
-import { Activity, BarChart3, Layers, Microscope, type LucideIcon } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  Gauge,
+  Layers,
+  Microscope,
+  type LucideIcon,
+} from "lucide-react";
 import { BatchPage } from "@/pages/BatchPage";
+import { CalibrationPage } from "@/pages/CalibrationPage";
 import { ExplainPage } from "@/pages/ExplainPage";
 import { MetricsPage } from "@/pages/MetricsPage";
 import { PredictPage } from "@/pages/PredictPage";
@@ -42,5 +50,12 @@ export const routes: AppRoute[] = [
     title: "Model Metrics",
     icon: BarChart3,
     element: <MetricsPage />,
+  },
+  {
+    path: "/calibration",
+    label: "Calibration",
+    title: "Calibration",
+    icon: Gauge,
+    element: <CalibrationPage />,
   },
 ];

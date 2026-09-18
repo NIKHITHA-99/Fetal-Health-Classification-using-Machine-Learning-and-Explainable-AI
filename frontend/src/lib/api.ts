@@ -30,6 +30,77 @@ export interface PredictResponse {
   inference_time_ms: number;
 }
 
+export interface CalibratedPredictResponse extends PredictResponse {
+  calibrated_probabilities: Record<string, number>;
+  calibrated_predicted_class: number;
+  calibrated_predicted_label: ClassName;
+  calibrated_confidence: number;
+  margin: number;
+  abstain: boolean;
+  tau: number;
+  recommended_action: string;
+  calibration_variant: string;
+  calibration_time_ms: number;
+}
+
+export interface CalibrationBins {
+  counts: number[];
+  mean_predicted: (number | null)[];
+  empirical_frequency: (number | null)[];
+}
+
+export interface CalibrationVariantStats {
+  model_file: string;
+  ece: Record<string, number>;
+  overall_ece: number;
+  brier_ovr_mean: number;
+  brier_per_class: Record<string, number>;
+  macro_f1: number;
+  accuracy: number;
+  bins: { confidence: CalibrationBins; pooled_ovr: CalibrationBins };
+}
+
+export interface AbstentionSweepRow {
+  tau: number;
+  coverage: number;
+  n_covered: number;
+  n_abstained: number;
+  covered_accuracy: number;
+  covered_macro_f1: number;
+  covered_errors: number;
+  abstained_errors: number;
+  abstention_precision: number | null;
+  error_recall: number | null;
+}
+
+export interface CalibrationResponse {
+  calibration: {
+    n_test: number;
+    n_bins: number;
+    uncalibrated: CalibrationVariantStats;
+    sigmoid: CalibrationVariantStats;
+    isotonic: CalibrationVariantStats;
+    chosen_variant: string;
+    selection_criterion: string;
+    selection_reason: string;
+    deltas_vs_uncalibrated: Record<string, number>;
+    [key: string]: unknown;
+  };
+  abstention: {
+    model_variant: string;
+    margin_definition: string;
+    n_test: number;
+    baseline_no_abstention: { accuracy: number; macro_f1: number; n_errors: number };
+    selection_rule: string;
+    used_knee_fallback: boolean;
+    chosen: AbstentionSweepRow;
+    clinical_summary: string;
+    [key: string]: unknown;
+  };
+  abstention_sweep: AbstentionSweepRow[];
+  figures: Record<string, string>;
+}
+
 export interface BatchPrediction {
   index: number;
   predicted_class: number;
@@ -201,6 +272,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ samples }),
     }),
+  predictCalibrated: (features: CTGFeatures) =>
+    request<CalibratedPredictResponse>("/api/predict/calibrated", {
+      method: "POST",
+      body: JSON.stringify(features),
+    }),
+  calibration: () => request<CalibrationResponse>("/api/calibration"),
   explain: (features: CTGFeatures) =>
     request<ExplainResponse>("/api/explain", {
       method: "POST",
@@ -218,6 +295,7 @@ export const queryKeys = {
   examples: ["examples"] as const,
   metrics: ["metrics"] as const,
   globalExplain: ["global-explain"] as const,
+  calibration: ["calibration"] as const,
 };
 
 export function useHealth(): UseQueryResult<HealthResponse, ApiError> {
@@ -265,6 +343,23 @@ export function useGlobalExplain(): UseQueryResult<GlobalExplainResponse, ApiErr
 
 export function usePredict(): UseMutationResult<PredictResponse, ApiError, CTGFeatures> {
   return useMutation({ mutationFn: api.predict });
+}
+
+/** Predict with calibrated probabilities and the abstention decision attached. */
+export function usePredictCalibrated(): UseMutationResult<
+  CalibratedPredictResponse,
+  ApiError,
+  CTGFeatures
+> {
+  return useMutation({ mutationFn: api.predictCalibrated });
+}
+
+export function useCalibration(): UseQueryResult<CalibrationResponse, ApiError> {
+  return useQuery({
+    queryKey: queryKeys.calibration,
+    queryFn: api.calibration,
+    staleTime: Infinity,
+  });
 }
 
 export function useBatchPredict(): UseMutationResult<BatchResponse, ApiError, CTGFeatures[]> {
