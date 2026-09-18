@@ -20,23 +20,47 @@ import numpy as np
 import pandas as pd
 import shap
 
-from artifacts import load_model, load_x_train
+from artifacts import example_cases, load_model, load_x_train
 from constants import CLASS_NAMES, FEATURES
 
 PRIMARY_MODEL = "ensemble_softmax"
 N_BACKGROUND = 25
-NSAMPLES = 100
+NSAMPLES = 200
+SEED = 42
+# Disable KernelExplainer's default AIC-based L1 feature selection. At
+# nsamples=200 (>> the 21 features) the system is over-determined, so l1_reg=0
+# yields the exact weighted least-squares Shapley solution. With the default
+# l1_reg="auto", ~11 of 21 features are shrunk to exactly 0.0 (incl.
+# histogram_mean) regardless of nsamples -- raising nsamples alone does NOT fix
+# it; the L1 selection is the actual cause.
+L1_REG = 0
 
 
 class InferenceEngine:
     def __init__(self, model_name: str = PRIMARY_MODEL):
         self.model_name = model_name
         self.model = load_model(model_name)
+        # SHAP 0.52's KernelExplainer has no `seed` parameter; it draws coalitions
+        # from the global NumPy RNG. Seeding it here is a best-effort for
+        # reproducibility of the first (warm-up) explanation.
+        np.random.seed(SEED)
         background = shap.kmeans(load_x_train(), N_BACKGROUND)
         self.explainer = shap.KernelExplainer(self.model.predict_proba, background)
         self.expected_value = np.array(self.explainer.expected_value, dtype=float)
         self.class_names = CLASS_NAMES
         self.features = FEATURES
+
+    def warmup(self) -> float:
+        """Run one throwaway explanation on the cached Pathological example so the
+        first real request does not pay the warm-up cost.
+
+        Returns the warm-up latency in ms (for logging).
+        """
+        patho = example_cases()["Pathological"]["feature_values"]
+        warm_row = {f: float(patho[f]) for f in FEATURES}
+        t0 = time.perf_counter()
+        self.predict_one(warm_row)
+        return (time.perf_counter() - t0) * 1000.0
 
     # ---- helpers ----
     def _frame(self, rows: list[dict]) -> pd.DataFrame:
@@ -44,7 +68,9 @@ class InferenceEngine:
 
     def _shap(self, X: pd.DataFrame) -> np.ndarray:
         """Return SHAP array of shape (n, n_features, n_classes)."""
-        arr = np.array(self.explainer.shap_values(X, nsamples=NSAMPLES, silent=True))
+        arr = np.array(
+            self.explainer.shap_values(X, nsamples=NSAMPLES, l1_reg=L1_REG, silent=True)
+        )
         return arr
 
     # ---- public API ----
