@@ -6,6 +6,7 @@ in main.py's lifespan and reused for every request -- models and the explainer
 are never rebuilt per call.
 """
 
+import threading
 import time
 import warnings
 
@@ -49,6 +50,17 @@ class InferenceEngine:
         self.expected_value = np.array(self.explainer.expected_value, dtype=float)
         self.class_names = CLASS_NAMES
         self.features = FEATURES
+        # SHAP's KernelExplainer is NOT thread-safe: shap_values() mutates
+        # instance state (self.y, self.nsamplesRun, self.nsamplesAdded) as it
+        # runs. FastAPI executes these sync endpoints in Starlette's threadpool,
+        # so two overlapping requests on this one shared explainer corrupt each
+        # other's buffers and raise
+        #   ValueError: could not broadcast input array from shape (4725,3)
+        #   into shape (5000,3)
+        # (5000 = NSAMPLES * N_BACKGROUND). Serialising the call is the minimal
+        # correct fix; at ~122ms per explanation that caps throughput at about
+        # 8 req/s, which is fine for this workload.
+        self._shap_lock = threading.Lock()
 
     def warmup(self) -> float:
         """Run one throwaway explanation on the cached Pathological example so the
@@ -68,9 +80,10 @@ class InferenceEngine:
 
     def _shap(self, X: pd.DataFrame) -> np.ndarray:
         """Return SHAP array of shape (n, n_features, n_classes)."""
-        arr = np.array(
-            self.explainer.shap_values(X, nsamples=NSAMPLES, l1_reg=L1_REG, silent=True)
-        )
+        with self._shap_lock:
+            arr = np.array(
+                self.explainer.shap_values(X, nsamples=NSAMPLES, l1_reg=L1_REG, silent=True)
+            )
         return arr
 
     # ---- public API ----
