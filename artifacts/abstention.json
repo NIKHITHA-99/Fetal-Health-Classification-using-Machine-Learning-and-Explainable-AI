@@ -1,0 +1,41 @@
+{
+  "model_variant": "isotonic",
+  "model_file": "models/ensemble_softmax_isotonic.pkl",
+  "margin_definition": "top probability - second-highest probability",
+  "n_test": 426,
+  "baseline_no_abstention": {
+    "accuracy": 0.9389671361502347,
+    "macro_f1": 0.8881251301045862,
+    "n_errors": 26
+  },
+  "sweep": {
+    "tau_min": 0.0,
+    "tau_max": 0.6,
+    "tau_step": 0.02
+  },
+  "targets": {
+    "covered_accuracy": 0.97,
+    "min_coverage": 0.8
+  },
+  "selection_rule": "lowest tau meeting covered accuracy >= 0.97 and coverage >= 0.80",
+  "used_knee_fallback": false,
+  "chosen": {
+    "tau": 0.6,
+    "coverage": 0.9154929577464789,
+    "n_covered": 390.0,
+    "n_abstained": 36.0,
+    "covered_accuracy": 0.9717948717948718,
+    "covered_macro_f1": 0.9340314466152143,
+    "covered_errors": 11.0,
+    "abstained_errors": 15.0,
+    "abstention_precision": 0.4166666666666667,
+    "error_recall": 0.5769230769230769
+  },
+  "clinical_summary": "At tau=0.60, 91.5% of cases are auto-classified at 97.2% accuracy, and the remaining 8.5% are referred for specialist review, of which 41.7% would have been model errors.",
+  "margin_distribution": {
+    "min": 0.006354328549036281,
+    "median": 0.9921907021896236,
+    "max": 1.0,
+    "n_unique": 157
+  }
+}
