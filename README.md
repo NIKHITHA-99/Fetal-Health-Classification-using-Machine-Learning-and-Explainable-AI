@@ -484,6 +484,7 @@ Screenshots of all six pages are in [`docs/screenshots/`](docs/screenshots/):
 | `04-explainability.png` | Global SHAP, KernelExplainer vs TreeExplainer |
 | `05-model-metrics.png` | Ten-configuration ranked table and bootstrap CIs |
 | `06-calibration.png` | Reliability diagram, ECE table, risk-coverage curve |
+| `07-chat-assistant.png` | Case-grounded explanation assistant (local Ollama) |
 
 ---
 

@@ -16,6 +16,8 @@ interface CounterfactualPanelProps {
   values: CTGFeatures;
   predictedLabel: ClassName | null;
   featureLabels: Record<string, string>;
+  /** Reports the top counterfactual so the chat assistant can be told about it. */
+  onResult?: (top: CounterfactualItem | null) => void;
 }
 
 function fmt(v: number): string {
@@ -128,6 +130,7 @@ export function CounterfactualPanel({
   values,
   predictedLabel,
   featureLabels,
+  onResult,
 }: CounterfactualPanelProps) {
   const cf = useCounterfactual();
 
@@ -151,11 +154,14 @@ export function CounterfactualPanel({
   const handleRun = () => {
     if (!activeTarget) return;
     setAskedFor(activeTarget);
-    cf.mutate({
-      features: values,
-      target_class: CLASS_NAMES.indexOf(activeTarget),
-      k: 3,
-    });
+    cf.mutate(
+      {
+        features: values,
+        target_class: CLASS_NAMES.indexOf(activeTarget),
+        k: 3,
+      },
+      { onSuccess: (res) => onResult?.(res.counterfactuals[0] ?? null) },
+    );
   };
 
   return (

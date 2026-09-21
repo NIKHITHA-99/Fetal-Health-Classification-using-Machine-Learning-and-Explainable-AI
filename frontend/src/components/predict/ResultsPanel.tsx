@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Clock } from "lucide-react";
 import type {
   CalibratedPredictResponse,
   ClassName,
+  CounterfactualItem,
   CTGFeatures,
   ExplainResponse,
   PredictResponse,
@@ -12,6 +14,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { IndeterminateBar } from "@/components/ui/IndeterminateBar";
 import { AbstainBanner, AbstainExplanation, MarginReadout } from "./AbstainBanner";
+import { ChatPanel } from "./ChatPanel";
 import { ClassBadgeBanner } from "./ClassBadgeBanner";
 import { CounterfactualPanel } from "./CounterfactualPanel";
 import { PlainSummary } from "./PlainSummary";
@@ -56,6 +59,9 @@ export function ResultsPanel({
   values,
 }: ResultsPanelProps) {
   const shap = shapForClass(explain, predict, selectedClass);
+  // Held here so the chat assistant can be given the counterfactual the user
+  // is actually looking at.
+  const [topCf, setTopCf] = useState<CounterfactualItem | null>(null);
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface">
@@ -129,6 +135,7 @@ export function ResultsPanel({
               values={values}
               predictedLabel={predict.predicted_label}
               featureLabels={featureLabels}
+              onResult={setTopCf}
             />
           </div>
         ) : null}
@@ -142,6 +149,15 @@ export function ResultsPanel({
               featureLabels={featureLabels}
             />
           </div>
+        ) : null}
+
+        {predict ? (
+          <ChatPanel
+            values={values}
+            predict={predict}
+            counterfactual={topCf}
+            featureLabels={featureLabels}
+          />
         ) : null}
 
         <div className="flex items-center gap-1.5 border-t border-border pt-2 text-[11px] text-text-muted">

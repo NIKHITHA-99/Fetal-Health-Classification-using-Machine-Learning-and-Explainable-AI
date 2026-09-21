@@ -43,6 +43,42 @@ export interface CalibratedPredictResponse extends PredictResponse {
   calibration_time_ms: number;
 }
 
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatShapItem {
+  feature: string;
+  value: number;
+  shap_value: number;
+  direction: "toward" | "against";
+}
+
+export interface ChatCaseContext {
+  predicted_class: number;
+  predicted_label: ClassName;
+  calibrated_probabilities: Record<string, number>;
+  margin: number;
+  abstain: boolean;
+  tau: number;
+  top_shap: ChatShapItem[];
+  counterfactual: CounterfactualItem | null;
+}
+
+export interface ChatRequest {
+  features: CTGFeatures;
+  case: ChatCaseContext;
+  messages: ChatMessage[];
+}
+
+export interface ChatResponse {
+  reply: string;
+  ollama_available: boolean;
+  model: string;
+  elapsed_ms: number;
+}
+
 export interface CounterfactualChange {
   feature: string;
   from_value: number;
@@ -317,6 +353,11 @@ export const api = {
       body: JSON.stringify(features),
     }),
   calibration: () => request<CalibrationResponse>("/api/calibration"),
+  chat: (body: ChatRequest) =>
+    request<ChatResponse>("/api/chat", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
   counterfactual: (body: CounterfactualRequest) =>
     request<CounterfactualResponse>("/api/counterfactual", {
       method: "POST",
@@ -396,6 +437,10 @@ export function usePredictCalibrated(): UseMutationResult<
   CTGFeatures
 > {
   return useMutation({ mutationFn: api.predictCalibrated });
+}
+
+export function useChat(): UseMutationResult<ChatResponse, ApiError, ChatRequest> {
+  return useMutation({ mutationFn: api.chat });
 }
 
 export function useCounterfactual(): UseMutationResult<

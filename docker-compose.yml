@@ -9,6 +9,13 @@ services:
       dockerfile: backend/Dockerfile
     image: fetal-health-backend:1.0.0
     container_name: fetal-health-backend
+    environment:
+      # Ollama runs on the HOST, not in this container: "localhost" inside the
+      # container would resolve to the container itself. Docker Desktop maps
+      # host.docker.internal to the host. Override if Ollama lives elsewhere.
+      OLLAMA_HOST: "http://host.docker.internal:11434"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8000:8000"
     healthcheck:

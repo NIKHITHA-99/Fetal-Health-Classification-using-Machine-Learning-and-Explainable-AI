@@ -6,6 +6,7 @@ host. If Ollama is not running the endpoint returns HTTP 200 with
 """
 
 import logging
+import os
 import time
 
 import httpx
@@ -16,8 +17,12 @@ from schemas import ChatRequest, ChatResponse, features_to_row
 
 router = APIRouter(tags=["chat"])
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-OLLAMA_MODEL = "llama3.1:8b"
+# Default is the local Ollama server. Inside a container "localhost" is the
+# container itself, so docker-compose overrides OLLAMA_HOST with
+# host.docker.internal to reach Ollama running on the host machine.
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+OLLAMA_URL = f"{OLLAMA_HOST}/api/chat"
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.1:8b")
 TIMEOUT_S = 120.0
 
 UNAVAILABLE_MSG = (
