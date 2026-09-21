@@ -1,0 +1,243 @@
+{
+  "source": "training split only (data/processed/X_train.csv)",
+  "n_train": 1700,
+  "actionable_range": "1st to 99th percentile of the training distribution",
+  "immutable_features": [
+    "severe_decelerations"
+  ],
+  "immutable_rationale": "severe_decelerations is non-zero in only 7 of 2126 source rows; it is a structural zero, so moving it would produce a counterfactual resting on a value the model has effectively never observed.",
+  "n_integer_features": 13,
+  "constraints": {
+    "baseline value": {
+      "min": 106.0,
+      "max": 160.0,
+      "p1": 110.0,
+      "p99": 157.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 48,
+      "median": 133.0
+    },
+    "accelerations": {
+      "min": 0.0,
+      "max": 0.018,
+      "p1": 0.0,
+      "p99": 0.015,
+      "dtype": "continuous",
+      "mutable": true,
+      "step": 0.0001,
+      "n_unique_train": 19,
+      "median": 0.002
+    },
+    "fetal_movement": {
+      "min": 0.0,
+      "max": 0.477,
+      "p1": 0.0,
+      "p99": 0.346,
+      "dtype": "continuous",
+      "mutable": true,
+      "step": 0.003,
+      "n_unique_train": 94,
+      "median": 0.0
+    },
+    "uterine_contractions": {
+      "min": 0.0,
+      "max": 0.014,
+      "p1": 0.0,
+      "p99": 0.011,
+      "dtype": "continuous",
+      "mutable": true,
+      "step": 0.0001,
+      "n_unique_train": 15,
+      "median": 0.005
+    },
+    "light_decelerations": {
+      "min": 0.0,
+      "max": 0.015,
+      "p1": 0.0,
+      "p99": 0.012,
+      "dtype": "continuous",
+      "mutable": true,
+      "step": 0.0001,
+      "n_unique_train": 16,
+      "median": 0.0
+    },
+    "severe_decelerations": {
+      "min": 0.0,
+      "max": 0.001,
+      "p1": 0.0,
+      "p99": 0.0,
+      "dtype": "continuous",
+      "mutable": false,
+      "step": 0.0,
+      "n_unique_train": 2,
+      "median": 0.0
+    },
+    "prolongued_decelerations": {
+      "min": 0.0,
+      "max": 0.005,
+      "p1": 0.0,
+      "p99": 0.003,
+      "dtype": "continuous",
+      "mutable": true,
+      "step": 3.0000000000000004e-05,
+      "n_unique_train": 6,
+      "median": 0.0
+    },
+    "abnormal_short_term_variability": {
+      "min": 12.0,
+      "max": 86.0,
+      "p1": 16.0,
+      "p99": 81.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 74,
+      "median": 48.0
+    },
+    "mean_value_of_short_term_variability": {
+      "min": 0.2,
+      "max": 7.0,
+      "p1": 0.2,
+      "p99": 4.401,
+      "dtype": "continuous",
+      "mutable": true,
+      "step": 0.04,
+      "n_unique_train": 55,
+      "median": 1.2
+    },
+    "percentage_of_time_with_abnormal_long_term_variability": {
+      "min": 0.0,
+      "max": 91.0,
+      "p1": 0.0,
+      "p99": 78.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 86,
+      "median": 0.0
+    },
+    "mean_value_of_long_term_variability": {
+      "min": 0.0,
+      "max": 40.8,
+      "p1": 0.0,
+      "p99": 25.901999999999997,
+      "dtype": "continuous",
+      "mutable": true,
+      "step": 0.30000000000000004,
+      "n_unique_train": 237,
+      "median": 7.4
+    },
+    "histogram_width": {
+      "min": 3.0,
+      "max": 176.0,
+      "p1": 9.0,
+      "p99": 150.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 152,
+      "median": 67.0
+    },
+    "histogram_min": {
+      "min": 50.0,
+      "max": 159.0,
+      "p1": 50.0,
+      "p99": 151.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 107,
+      "median": 93.0
+    },
+    "histogram_max": {
+      "min": 122.0,
+      "max": 238.0,
+      "p1": 129.0,
+      "p99": 206.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 86,
+      "median": 161.0
+    },
+    "histogram_number_of_peaks": {
+      "min": 0.0,
+      "max": 18.0,
+      "p1": 0.0,
+      "p99": 12.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 18,
+      "median": 3.0
+    },
+    "histogram_number_of_zeroes": {
+      "min": 0.0,
+      "max": 8.0,
+      "p1": 0.0,
+      "p99": 3.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 7,
+      "median": 0.0
+    },
+    "histogram_mode": {
+      "min": 60.0,
+      "max": 187.0,
+      "p1": 86.0,
+      "p99": 170.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 84,
+      "median": 138.5
+    },
+    "histogram_mean": {
+      "min": 73.0,
+      "max": 182.0,
+      "p1": 85.0,
+      "p99": 164.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 99,
+      "median": 136.0
+    },
+    "histogram_median": {
+      "min": 77.0,
+      "max": 186.0,
+      "p1": 99.0,
+      "p99": 167.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 90,
+      "median": 139.0
+    },
+    "histogram_variance": {
+      "min": 0.0,
+      "max": 254.0,
+      "p1": 0.0,
+      "p99": 137.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 127,
+      "median": 7.0
+    },
+    "histogram_tendency": {
+      "min": -1.0,
+      "max": 1.0,
+      "p1": -1.0,
+      "p99": 1.0,
+      "dtype": "integer",
+      "mutable": true,
+      "step": 1.0,
+      "n_unique_train": 3,
+      "median": 0.0
+    }
+  }
+}
