@@ -2,6 +2,7 @@ import { Clock } from "lucide-react";
 import type {
   CalibratedPredictResponse,
   ClassName,
+  CTGFeatures,
   ExplainResponse,
   PredictResponse,
   ShapItem,
@@ -12,6 +13,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { IndeterminateBar } from "@/components/ui/IndeterminateBar";
 import { AbstainBanner, AbstainExplanation, MarginReadout } from "./AbstainBanner";
 import { ClassBadgeBanner } from "./ClassBadgeBanner";
+import { CounterfactualPanel } from "./CounterfactualPanel";
 import { PlainSummary } from "./PlainSummary";
 import { ProbabilityBars } from "./ProbabilityBars";
 import { ShapWaterfall } from "./ShapWaterfall";
@@ -24,6 +26,8 @@ interface ResultsPanelProps {
   loading: boolean;
   errorMsg: string | null;
   featureLabels: Record<string, string>;
+  /** Current form values, passed through to the counterfactual search. */
+  values: CTGFeatures;
 }
 
 function shapForClass(
@@ -49,6 +53,7 @@ export function ResultsPanel({
   loading,
   errorMsg,
   featureLabels,
+  values,
 }: ResultsPanelProps) {
   const shap = shapForClass(explain, predict, selectedClass);
 
@@ -117,6 +122,16 @@ export function ResultsPanel({
             </p>
           )}
         </div>
+
+        {predict ? (
+          <div className="border-t border-border pt-4">
+            <CounterfactualPanel
+              values={values}
+              predictedLabel={predict.predicted_label}
+              featureLabels={featureLabels}
+            />
+          </div>
+        ) : null}
 
         {predict ? (
           <div className="flex flex-col gap-2">

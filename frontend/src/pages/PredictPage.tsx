@@ -182,6 +182,7 @@ function PredictInterface({ features, groups, examples }: PredictInterfaceProps)
             loading={predict.isPending || explain.isPending}
             errorMsg={errorMsg}
             featureLabels={featureLabels}
+            values={debounced}
           />
         </div>
       </div>

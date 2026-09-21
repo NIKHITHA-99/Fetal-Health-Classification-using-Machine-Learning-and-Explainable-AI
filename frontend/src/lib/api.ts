@@ -43,6 +43,45 @@ export interface CalibratedPredictResponse extends PredictResponse {
   calibration_time_ms: number;
 }
 
+export interface CounterfactualChange {
+  feature: string;
+  from_value: number;
+  to_value: number;
+  direction: "increase" | "decrease";
+  delta: number;
+  normalised_delta: number;
+}
+
+export interface CounterfactualItem {
+  changes: CounterfactualChange[];
+  n_features_changed: number;
+  total_normalised_change: number;
+  predicted_class: number;
+  predicted_label: ClassName;
+  calibrated_probability: number;
+  margin: number;
+  target_reached: boolean;
+}
+
+export interface CounterfactualRequest {
+  features: CTGFeatures;
+  target_class?: number | null;
+  k?: number;
+}
+
+export interface CounterfactualResponse {
+  original_class: number;
+  original_label: ClassName;
+  original_probability: number;
+  target_class: number | null;
+  target_label: ClassName | null;
+  counterfactuals: CounterfactualItem[];
+  message: string;
+  tau: number;
+  calibration_variant: string;
+  elapsed_ms: number;
+}
+
 export interface CalibrationBins {
   counts: number[];
   mean_predicted: (number | null)[];
@@ -278,6 +317,11 @@ export const api = {
       body: JSON.stringify(features),
     }),
   calibration: () => request<CalibrationResponse>("/api/calibration"),
+  counterfactual: (body: CounterfactualRequest) =>
+    request<CounterfactualResponse>("/api/counterfactual", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
   explain: (features: CTGFeatures) =>
     request<ExplainResponse>("/api/explain", {
       method: "POST",
@@ -352,6 +396,14 @@ export function usePredictCalibrated(): UseMutationResult<
   CTGFeatures
 > {
   return useMutation({ mutationFn: api.predictCalibrated });
+}
+
+export function useCounterfactual(): UseMutationResult<
+  CounterfactualResponse,
+  ApiError,
+  CounterfactualRequest
+> {
+  return useMutation({ mutationFn: api.counterfactual });
 }
 
 export function useCalibration(): UseQueryResult<CalibrationResponse, ApiError> {
