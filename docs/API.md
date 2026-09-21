@@ -502,17 +502,17 @@ uses the **calibrated** margin, matching how tau was chosen offline.
     {
       "feature": "baseline value",
       "value": 151.0,
-      "shap_value": 0.04639975050345571
+      "shap_value": 0.046397005136936044
     },
     {
       "feature": "accelerations",
       "value": 0.0,
-      "shap_value": 0.054292087978807954
+      "shap_value": 0.054287285771447535
     },
     "... 19 more features elided ..."
   ],
-  "base_value": 0.053195087314906395,
-  "inference_time_ms": 187.219,
+  "base_value": 0.05319861094452983,
+  "inference_time_ms": 159.746,
   "calibrated_probabilities": {
     "Normal": 0.050594295305915436,
     "Suspect": 0.025578489911194796,
@@ -526,7 +526,7 @@ uses the **calibrated** margin, matching how tau was chosen offline.
   "tau": 0.74,
   "recommended_action": "auto-classify",
   "calibration_variant": "sigmoid",
-  "calibration_time_ms": 144.262
+  "calibration_time_ms": 140.331
 }
 ```
 
@@ -548,6 +548,11 @@ counterfactual has been re-scored through the model and re-checked against the
 training-derived constraint table: values inside the 1st-99th percentile range, integer
 features integer, immutable features untouched, and the target class reached with margin
 above tau (so a counterfactual can never land in the abstention band).
+
+Counterfactuals are also **minimised** after they are found: each changed feature is
+walked back toward its original value, keeping the smallest move that still reaches the
+target. Without that pass the search returns whichever value the model likes most, which
+is typically an extreme of the range -- valid, but poor advice.
 
 If nothing survives the guard, `counterfactuals` is empty and `message` explains why.
 The constraints are never relaxed to manufacture a result.
@@ -585,52 +590,52 @@ The constraints are never relaxed to manufacture a result.
         {
           "feature": "abnormal_short_term_variability",
           "from_value": 81.0,
-          "to_value": 16.0,
+          "to_value": 41.0,
           "direction": "decrease",
-          "delta": -65.0,
-          "normalised_delta": 1.0
+          "delta": -40.0,
+          "normalised_delta": 0.6153846153846154
         }
       ],
       "n_features_changed": 1,
-      "total_normalised_change": 1.0,
+      "total_normalised_change": 0.6153846153846154,
       "predicted_class": 0,
       "predicted_label": "Normal",
-      "calibrated_probability": 0.9294789543298357,
-      "margin": 0.8659095571029721,
+      "calibrated_probability": 0.9250021610842296,
+      "margin": 0.8569929187762434,
       "target_reached": true
     },
     {
       "changes": [
         {
-          "feature": "accelerations",
-          "from_value": 0.0,
-          "to_value": 0.015000000000000001,
-          "direction": "increase",
-          "delta": 0.015000000000000001,
-          "normalised_delta": 1.0000000000000002
-        },
-        {
           "feature": "uterine_contractions",
           "from_value": 0.0,
-          "to_value": 0.008700000000000001,
+          "to_value": 0.006200000000000001,
           "direction": "increase",
-          "delta": 0.008700000000000001,
-          "normalised_delta": 0.790909090909091
+          "delta": 0.006200000000000001,
+          "normalised_delta": 0.5636363636363637
+        },
+        {
+          "feature": "accelerations",
+          "from_value": 0.0,
+          "to_value": 0.005,
+          "direction": "increase",
+          "delta": 0.005,
+          "normalised_delta": 0.33333333333333337
         }
       ],
       "n_features_changed": 2,
-      "total_normalised_change": 1.7909090909090912,
+      "total_normalised_change": 0.8969696969696971,
       "predicted_class": 0,
       "predicted_label": "Normal",
-      "calibrated_probability": 0.9264082496111936,
-      "margin": 0.8823595235020506,
+      "calibrated_probability": 0.8901332815334886,
+      "margin": 0.8129566624749812,
       "target_reached": true
     }
   ],
   "message": "2 validated counterfactual(s) toward Normal.",
   "tau": 0.74,
   "calibration_variant": "sigmoid",
-  "elapsed_ms": 6382.641
+  "elapsed_ms": 6750.324
 }
 ```
 
@@ -639,10 +644,10 @@ Each change records `from_value`, `to_value`, `direction`, the raw `delta` and a
 features on wildly different scales stay comparable. Counterfactuals are ordered by
 sparsity first, then total normalised change.
 
-**Latency note:** this search is slow relative to prediction -- 6383 ms here
+**Latency note:** this search is slow relative to prediction -- 6750 ms here
 versus ~120 ms for `/api/predict`. Each greedy step batch-scores every legal
-single-feature move across multiple restarts. The UI runs it on an explicit button
-press, not live on input.
+single-feature move across multiple restarts, and the minimisation pass adds another
+sweep. The UI runs it on an explicit button press, not live on input.
 
 ---
 

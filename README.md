@@ -459,9 +459,9 @@ Measured over a stratified sample of 60 held-out test cases
 |---|---|---|
 | Validity rate | **100.0%** | at least one valid counterfactual reaching the target |
 | Sparsity | **2.22** features | mean number of features changed |
-| Proximity | 1.4312 | mean normalised distance moved |
+| Proximity | 0.9079 | mean normalised distance moved |
 | Plausibility | 100.0% | fraction satisfying every constraint |
-| Mean latency | 2678 ms | per case, 60 cases |
+| Mean latency | 3098 ms | per case, 60 cases |
 
 > Valid counterfactuals were found for 100% of cases, changing a mean of 2.22 features.
 
@@ -469,6 +469,21 @@ Plausibility is 100% by construction — the validity guard re-checks
 before returning — and `src/evaluate_counterfactual.py` re-verifies it independently, so
 a value below 100% would be a bug report rather than a statistic.
 
+
+---
+
+## Interface
+
+Screenshots of all six pages are in [`docs/screenshots/`](docs/screenshots/):
+
+| File | Page |
+|---|---|
+| `01-predict.png` | Single prediction with live SHAP waterfall |
+| `02-predict-counterfactual.png` | Counterfactual panel, Pathological case |
+| `03-batch.png` | Batch prediction (CSV upload) |
+| `04-explainability.png` | Global SHAP, KernelExplainer vs TreeExplainer |
+| `05-model-metrics.png` | Ten-configuration ranked table and bootstrap CIs |
+| `06-calibration.png` | Reliability diagram, ECE table, risk-coverage curve |
 
 ---
 

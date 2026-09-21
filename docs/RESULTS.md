@@ -294,9 +294,9 @@ less-severe target, leaving 36 applicable cases. Source: `artifacts/cf_evaluatio
 |---|---|
 | Validity rate | 100.0% |
 | Sparsity (mean features changed) | 2.22 |
-| Proximity (mean normalised distance) | 1.4312 |
+| Proximity (mean normalised distance) | 0.9079 |
 | Plausibility | 100.0% |
-| Mean latency per case | 2678 ms |
+| Mean latency per case | 3098 ms |
 | Counterfactuals returned | 64 |
 
 By predicted class:

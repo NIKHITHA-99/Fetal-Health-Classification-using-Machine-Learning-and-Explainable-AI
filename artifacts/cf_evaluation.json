@@ -12,9 +12,9 @@
   "metrics": {
     "validity_rate": 1.0,
     "sparsity_mean_features_changed": 2.2222222222222223,
-    "proximity_mean_normalised_distance": 1.431151562787146,
+    "proximity_mean_normalised_distance": 0.907906482450524,
     "plausibility_rate": 1.0,
-    "mean_latency_ms": 2678.357691033549,
+    "mean_latency_ms": 3097.9001631834158,
     "total_counterfactuals_returned": 64
   },
   "per_predicted_class": {
@@ -47,7 +47,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 78.6
+      "latency_ms": 77.7
     },
     {
       "test_index": 32,
@@ -61,7 +61,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 76.6
+      "latency_ms": 80.5
     },
     {
       "test_index": 37,
@@ -75,7 +75,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 78.5
+      "latency_ms": 82.7
     },
     {
       "test_index": 47,
@@ -87,9 +87,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.9384615384615385,
+      "best_total_normalised_change": 0.5538461538461539,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3777.4
+      "latency_ms": 4874.4
     },
     {
       "test_index": 48,
@@ -103,7 +103,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 74.6
+      "latency_ms": 77.7
     },
     {
       "test_index": 55,
@@ -115,9 +115,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.5641025641025641,
+      "best_total_normalised_change": 0.23076923076923078,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4538.6
+      "latency_ms": 4742.5
     },
     {
       "test_index": 66,
@@ -129,9 +129,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 3,
-      "best_total_normalised_change": 2.0175613895734785,
+      "best_total_normalised_change": 1.3301222464381326,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4990.8
+      "latency_ms": 5591.1
     },
     {
       "test_index": 73,
@@ -143,9 +143,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.7076923076923077,
+      "best_total_normalised_change": 0.5230769230769231,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3762.5
+      "latency_ms": 4935.0
     },
     {
       "test_index": 76,
@@ -159,7 +159,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 75.3
+      "latency_ms": 76.7
     },
     {
       "test_index": 80,
@@ -171,9 +171,9 @@
       "n_counterfactuals": 2,
       "found": true,
       "best_n_changed": 2,
-      "best_total_normalised_change": 1.7564102564102566,
+      "best_total_normalised_change": 0.9117948717948718,
       "message": "2 validated counterfactual(s) toward Normal.",
-      "latency_ms": 4380.9
+      "latency_ms": 5204.5
     },
     {
       "test_index": 82,
@@ -187,7 +187,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 76.2
+      "latency_ms": 78.7
     },
     {
       "test_index": 104,
@@ -201,7 +201,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 75.3
+      "latency_ms": 73.6
     },
     {
       "test_index": 129,
@@ -213,9 +213,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.7230769230769231,
+      "best_total_normalised_change": 0.06153846153846154,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 2203.2
+      "latency_ms": 2983.8
     },
     {
       "test_index": 130,
@@ -227,9 +227,9 @@
       "n_counterfactuals": 2,
       "found": true,
       "best_n_changed": 2,
-      "best_total_normalised_change": 1.753846153846154,
+      "best_total_normalised_change": 0.5758974358974359,
       "message": "2 validated counterfactual(s) toward Normal.",
-      "latency_ms": 4804.6
+      "latency_ms": 5965.8
     },
     {
       "test_index": 142,
@@ -241,9 +241,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.5384615384615384,
+      "best_total_normalised_change": 0.20512820512820512,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4549.1
+      "latency_ms": 4655.4
     },
     {
       "test_index": 143,
@@ -255,9 +255,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.5384615384615384,
+      "best_total_normalised_change": 0.20512820512820512,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4535.9
+      "latency_ms": 4662.1
     },
     {
       "test_index": 148,
@@ -269,9 +269,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 2,
-      "best_total_normalised_change": 0.8799533799533801,
+      "best_total_normalised_change": 0.4708624708624708,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4853.6
+      "latency_ms": 5087.6
     },
     {
       "test_index": 154,
@@ -283,9 +283,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 3,
-      "best_total_normalised_change": 1.9970057051222174,
+      "best_total_normalised_change": 1.2177107952767154,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5033.7
+      "latency_ms": 5468.8
     },
     {
       "test_index": 167,
@@ -297,9 +297,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 4,
-      "best_total_normalised_change": 2.654137872743134,
+      "best_total_normalised_change": 1.7590928509525805,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5285.8
+      "latency_ms": 5673.7
     },
     {
       "test_index": 170,
@@ -311,9 +311,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.3822098679638638,
+      "best_total_normalised_change": 0.05063291139240506,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 2242.7
+      "latency_ms": 3038.9
     },
     {
       "test_index": 177,
@@ -327,7 +327,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 77.4
+      "latency_ms": 79.2
     },
     {
       "test_index": 178,
@@ -341,7 +341,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 77.1
+      "latency_ms": 79.0
     },
     {
       "test_index": 179,
@@ -353,9 +353,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 1.0000000000000002,
+      "best_total_normalised_change": 0.28,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3643.5
+      "latency_ms": 4506.7
     },
     {
       "test_index": 192,
@@ -367,9 +367,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 5,
-      "best_total_normalised_change": 3.8551290141790804,
+      "best_total_normalised_change": 2.905389344233437,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5620.0
+      "latency_ms": 6250.4
     },
     {
       "test_index": 194,
@@ -383,7 +383,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 78.8
+      "latency_ms": 76.7
     },
     {
       "test_index": 196,
@@ -395,9 +395,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.676923076923077,
+      "best_total_normalised_change": 0.03076923076923077,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3832.6
+      "latency_ms": 4849.6
     },
     {
       "test_index": 197,
@@ -409,9 +409,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 2,
-      "best_total_normalised_change": 1.292564041528574,
+      "best_total_normalised_change": 0.49777159284419464,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 4195.3
+      "latency_ms": 5267.0
     },
     {
       "test_index": 217,
@@ -425,7 +425,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 79.1
+      "latency_ms": 75.2
     },
     {
       "test_index": 219,
@@ -439,7 +439,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 72.8
+      "latency_ms": 78.1
     },
     {
       "test_index": 220,
@@ -451,9 +451,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.7076923076923077,
+      "best_total_normalised_change": 0.09230769230769231,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3619.6
+      "latency_ms": 4505.6
     },
     {
       "test_index": 249,
@@ -465,9 +465,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 4,
-      "best_total_normalised_change": 2.1128698709891856,
+      "best_total_normalised_change": 1.8262378402861397,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5269.0
+      "latency_ms": 5921.4
     },
     {
       "test_index": 250,
@@ -479,9 +479,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.19230769230769232,
+      "best_total_normalised_change": 0.14102564102564102,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4554.5
+      "latency_ms": 4739.0
     },
     {
       "test_index": 255,
@@ -493,9 +493,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 4,
-      "best_total_normalised_change": 1.8632767070420553,
+      "best_total_normalised_change": 0.9661629072257645,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5204.3
+      "latency_ms": 5831.0
     },
     {
       "test_index": 259,
@@ -507,9 +507,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 5,
-      "best_total_normalised_change": 3.488418044444291,
+      "best_total_normalised_change": 2.96292784836586,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5458.9
+      "latency_ms": 6307.9
     },
     {
       "test_index": 266,
@@ -523,7 +523,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 76.3
+      "latency_ms": 82.4
     },
     {
       "test_index": 280,
@@ -535,9 +535,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.8923076923076924,
+      "best_total_normalised_change": 0.7692307692307693,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3807.0
+      "latency_ms": 4850.3
     },
     {
       "test_index": 287,
@@ -551,7 +551,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 78.3
+      "latency_ms": 75.6
     },
     {
       "test_index": 291,
@@ -563,9 +563,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.6923076923076923,
+      "best_total_normalised_change": 0.07692307692307693,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3003.6
+      "latency_ms": 4224.0
     },
     {
       "test_index": 296,
@@ -577,9 +577,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.9538461538461539,
+      "best_total_normalised_change": 0.5692307692307692,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 4059.7
+      "latency_ms": 5097.1
     },
     {
       "test_index": 297,
@@ -591,9 +591,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 4,
-      "best_total_normalised_change": 2.603829531295552,
+      "best_total_normalised_change": 2.01103593868811,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5242.1
+      "latency_ms": 5824.2
     },
     {
       "test_index": 303,
@@ -607,7 +607,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 74.4
+      "latency_ms": 75.6
     },
     {
       "test_index": 309,
@@ -621,7 +621,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 76.8
+      "latency_ms": 77.8
     },
     {
       "test_index": 310,
@@ -633,9 +633,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.11538461538461539,
+      "best_total_normalised_change": 0.038461538461538464,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4563.2
+      "latency_ms": 4695.3
     },
     {
       "test_index": 315,
@@ -649,7 +649,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 73.7
+      "latency_ms": 76.7
     },
     {
       "test_index": 321,
@@ -661,9 +661,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 4,
-      "best_total_normalised_change": 3.3247610470371947,
+      "best_total_normalised_change": 2.7094669293901354,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5187.0
+      "latency_ms": 5899.1
     },
     {
       "test_index": 323,
@@ -675,9 +675,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 4,
-      "best_total_normalised_change": 2.4771837295940977,
+      "best_total_normalised_change": 1.7031668363489105,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5214.4
+      "latency_ms": 5954.2
     },
     {
       "test_index": 325,
@@ -691,7 +691,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 76.3
+      "latency_ms": 78.2
     },
     {
       "test_index": 327,
@@ -703,9 +703,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 4,
-      "best_total_normalised_change": 2.661956189943432,
+      "best_total_normalised_change": 2.045392180811106,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5270.7
+      "latency_ms": 5903.2
     },
     {
       "test_index": 331,
@@ -717,9 +717,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.7692307692307693,
+      "best_total_normalised_change": 0.38461538461538464,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3821.0
+      "latency_ms": 4894.5
     },
     {
       "test_index": 337,
@@ -733,7 +733,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 75.2
+      "latency_ms": 79.1
     },
     {
       "test_index": 354,
@@ -747,7 +747,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 78.4
+      "latency_ms": 74.1
     },
     {
       "test_index": 356,
@@ -759,9 +759,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 3,
-      "best_total_normalised_change": 1.6207127080065713,
+      "best_total_normalised_change": 1.2686583873130777,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4964.9
+      "latency_ms": 5489.4
     },
     {
       "test_index": 360,
@@ -775,7 +775,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 75.1
+      "latency_ms": 75.8
     },
     {
       "test_index": 368,
@@ -787,9 +787,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 4,
-      "best_total_normalised_change": 1.7506456999745565,
+      "best_total_normalised_change": 1.6223880678077656,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 5191.1
+      "latency_ms": 5871.6
     },
     {
       "test_index": 394,
@@ -803,7 +803,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 73.1
+      "latency_ms": 77.8
     },
     {
       "test_index": 404,
@@ -817,7 +817,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 75.4
+      "latency_ms": 77.3
     },
     {
       "test_index": 406,
@@ -831,7 +831,7 @@
       "best_n_changed": null,
       "best_total_normalised_change": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 78.2
+      "latency_ms": 77.4
     },
     {
       "test_index": 413,
@@ -843,9 +843,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 3,
-      "best_total_normalised_change": 2.149497871203009,
+      "best_total_normalised_change": 1.5417167840846173,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4953.5
+      "latency_ms": 5595.3
     },
     {
       "test_index": 416,
@@ -857,9 +857,9 @@
       "n_counterfactuals": 3,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.7538461538461538,
+      "best_total_normalised_change": 0.1076923076923077,
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 2719.5
+      "latency_ms": 3824.2
     },
     {
       "test_index": 421,
@@ -871,9 +871,9 @@
       "n_counterfactuals": 1,
       "found": true,
       "best_n_changed": 1,
-      "best_total_normalised_change": 0.11538461538461539,
+      "best_total_normalised_change": 0.038461538461538464,
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4516.0
+      "latency_ms": 4825.7
     }
   ]
 }

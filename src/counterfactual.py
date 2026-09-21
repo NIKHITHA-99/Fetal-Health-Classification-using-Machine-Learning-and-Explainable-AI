@@ -181,6 +181,62 @@ class CounterfactualEngine:
             target_reached=pred == int(np.argmax(p)),
         )
 
+    # ---- post-hoc minimisation ----
+    def _minimise(self, x0: np.ndarray, x: np.ndarray, target: int) -> np.ndarray:
+        """Walk every change back toward the original as far as it can go.
+
+        The greedy step maximises target-class probability, which pushes each
+        feature to whichever grid value the model likes most -- typically an
+        extreme of the actionable range. That is valid but poor advice: "drop
+        this to the 1st percentile" is weaker guidance than the smallest nudge
+        that actually flips the class.
+
+        So after a counterfactual is found, each changed feature is retried at
+        values progressively closer to its original, keeping the smallest move
+        that still reaches the target above tau. Reverting a feature entirely is
+        tried first, which also improves sparsity when a change turns out to be
+        redundant. Two passes, because trimming one feature can free another.
+        """
+        x = x.copy()
+        for _ in range(2):
+            changed = [i for i in range(len(FEATURES))
+                       if abs(x[i] - x0[i]) > FLOAT_TOL]
+            if not changed:
+                break
+            # Largest normalised move first: most to gain from trimming.
+            changed.sort(
+                key=lambda i: -abs(x[i] - x0[i])
+                / ((self.constraints[FEATURES[i]]["p99"] - self.constraints[FEATURES[i]]["p1"]) or 1.0)
+            )
+            for i in changed:
+                feat = FEATURES[i]
+                grid = self.grids[feat]
+                if grid.size == 0:
+                    continue
+                lo, hi = sorted((float(x0[i]), float(x[i])))
+                # Candidates strictly between the original and the current value,
+                # plus the original itself (a full revert), ordered by closeness
+                # to the original so the first valid hit is the smallest move.
+                cand = np.array([v for v in grid if lo - FLOAT_TOL <= v <= hi + FLOAT_TOL], dtype=float)
+                cand = np.unique(np.concatenate([[float(x0[i])], cand]))
+                cand = cand[np.argsort(np.abs(cand - float(x0[i])))]
+                cand = cand[np.abs(cand - float(x[i])) > FLOAT_TOL]  # skip current
+                if cand.size == 0:
+                    continue
+
+                rows = []
+                for v in cand:
+                    r = x.copy()
+                    r[i] = v
+                    rows.append(r)
+                probs = self._proba(np.vstack(rows))
+                preds = probs.argmax(axis=1)
+                margins = self._margin(probs)
+                ok = np.flatnonzero((preds == target) & (margins >= self.tau))
+                if ok.size:
+                    x[i] = cand[ok[0]]   # cand is sorted closest-first
+        return x
+
     # ---- one greedy run ----
     def _greedy(self, x0: np.ndarray, target: int, allowed: list[str], rng) -> np.ndarray | None:
         x = x0.copy()
@@ -270,7 +326,8 @@ class CounterfactualEngine:
                 f for i, f in enumerate(FEATURES) if abs(x[i] - x0[i]) > FLOAT_TOL
             )
             if key and key not in found:
-                found[key] = x
+                # Trim to the smallest equivalent change before recording.
+                found[key] = self._minimise(x0, x, target_class)
             banned |= set(key)
 
         # Validity guard: nothing is returned that has not been re-verified.

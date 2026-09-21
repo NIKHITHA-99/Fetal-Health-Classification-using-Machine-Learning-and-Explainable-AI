@@ -10,7 +10,7 @@
       "target_class": null,
       "target_label": null,
       "message": "Case is already Normal; there is no less-severe target class.",
-      "latency_ms": 85.5,
+      "latency_ms": 74.9,
       "counterfactuals": []
     },
     "Suspect": {
@@ -20,25 +20,25 @@
       "target_class": 0,
       "target_label": "Normal",
       "message": "3 validated counterfactual(s) toward Normal.",
-      "latency_ms": 3255.9,
+      "latency_ms": 4588.5,
       "counterfactuals": [
         {
           "changes": [
             {
               "feature": "abnormal_short_term_variability",
               "from_value": 61.0,
-              "to_value": 21.0,
+              "to_value": 58.0,
               "direction": "decrease",
-              "delta": -40.0,
-              "normalised_delta": 0.6153846153846154
+              "delta": -3.0,
+              "normalised_delta": 0.046153846153846156
             }
           ],
           "n_features_changed": 1,
-          "total_normalised_change": 0.6153846153846154,
+          "total_normalised_change": 0.046153846153846156,
           "predicted_class": 0,
           "predicted_label": "Normal",
-          "calibrated_probability": 0.9648621640584409,
-          "margin": 0.9355887839683169,
+          "calibrated_probability": 0.9424853743862748,
+          "margin": 0.8908809279331396,
           "target_reached": true
         },
         {
@@ -46,18 +46,18 @@
             {
               "feature": "accelerations",
               "from_value": 0.0,
-              "to_value": 0.015000000000000001,
+              "to_value": 0.0031000000000000003,
               "direction": "increase",
-              "delta": 0.015000000000000001,
-              "normalised_delta": 1.0000000000000002
+              "delta": 0.0031000000000000003,
+              "normalised_delta": 0.2066666666666667
             }
           ],
           "n_features_changed": 1,
-          "total_normalised_change": 1.0000000000000002,
+          "total_normalised_change": 0.2066666666666667,
           "predicted_class": 0,
           "predicted_label": "Normal",
-          "calibrated_probability": 0.9605902413494416,
-          "margin": 0.9270985776026005,
+          "calibrated_probability": 0.9479601313055298,
+          "margin": 0.9018558868034686,
           "target_reached": true
         },
         {
@@ -65,26 +65,26 @@
             {
               "feature": "uterine_contractions",
               "from_value": 0.0,
-              "to_value": 0.008700000000000001,
+              "to_value": 0.0051,
               "direction": "increase",
-              "delta": 0.008700000000000001,
-              "normalised_delta": 0.790909090909091
+              "delta": 0.0051,
+              "normalised_delta": 0.4636363636363637
             },
             {
               "feature": "mean_value_of_short_term_variability",
               "from_value": 0.6,
-              "to_value": 2.24,
+              "to_value": 1.4000000000000004,
               "direction": "increase",
-              "delta": 1.6400000000000001,
-              "normalised_delta": 0.39038324208521785
+              "delta": 0.8000000000000004,
+              "normalised_delta": 0.19043084979766733
             }
           ],
           "n_features_changed": 2,
-          "total_normalised_change": 1.1812923329943088,
+          "total_normalised_change": 0.6540672134340311,
           "predicted_class": 0,
           "predicted_label": "Normal",
-          "calibrated_probability": 0.9498143685315725,
-          "margin": 0.9059007806036552,
+          "calibrated_probability": 0.8681269373856579,
+          "margin": 0.742588401068887,
           "target_reached": true
         }
       ]
@@ -96,25 +96,25 @@
       "target_class": 1,
       "target_label": "Suspect",
       "message": "1 validated counterfactual(s) toward Suspect.",
-      "latency_ms": 4260.0,
+      "latency_ms": 4875.6,
       "counterfactuals": [
         {
           "changes": [
             {
               "feature": "abnormal_short_term_variability",
               "from_value": 81.0,
-              "to_value": 64.0,
+              "to_value": 78.0,
               "direction": "decrease",
-              "delta": -17.0,
-              "normalised_delta": 0.26153846153846155
+              "delta": -3.0,
+              "normalised_delta": 0.046153846153846156
             }
           ],
           "n_features_changed": 1,
-          "total_normalised_change": 0.26153846153846155,
+          "total_normalised_change": 0.046153846153846156,
           "predicted_class": 1,
           "predicted_label": "Suspect",
-          "calibrated_probability": 0.941058053719557,
-          "margin": 0.889775126312135,
+          "calibrated_probability": 0.9349038659175821,
+          "margin": 0.8813289718447442,
           "target_reached": true
         }
       ]
