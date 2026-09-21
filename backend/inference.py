@@ -43,6 +43,58 @@ SEED = 42
 L1_REG = 0
 
 
+class CounterfactualService:
+    """Wraps src/counterfactual.py's engine for request-time use.
+
+    The underlying model is only read from, but the search mutates numpy buffers
+    it allocates per call and the engine object is shared across the threadpool,
+    so the same lock discipline used for SHAP is applied here.
+    """
+
+    def __init__(self):
+        from counterfactual import CounterfactualEngine
+
+        self._engine = CounterfactualEngine()
+        self._lock = threading.Lock()
+        self.tau = self._engine.tau
+        self.variant = self._engine.variant
+        self.model_file = self._engine.model_file
+
+    def warmup(self) -> float:
+        """One throwaway search so the first request does not pay cold cost."""
+        patho = example_cases()["Pathological"]["feature_values"]
+        row = {f: float(patho[f]) for f in FEATURES}
+        t0 = time.perf_counter()
+        self.generate(row, target_class=None, k=1)
+        return (time.perf_counter() - t0) * 1000.0
+
+    def generate(self, row: dict, target_class=None, k: int = 3):
+        import numpy as np
+
+        with self._lock:
+            x0 = np.array([float(row[f]) for f in FEATURES], dtype=float)
+            p0 = self._engine._proba(x0.reshape(1, -1))[0]
+            orig = int(np.argmax(p0))
+            cfs, message = self._engine.generate_counterfactual(
+                row, target_class=target_class, k=k
+            )
+
+        if target_class is None:
+            resolved = orig - 1 if orig > 0 else None
+        else:
+            resolved = int(target_class)
+
+        payload = {
+            "original_class": orig,
+            "original_label": CLASS_NAMES[orig],
+            "original_probability": float(p0[orig]),
+            "target_class": resolved,
+            "target_label": CLASS_NAMES[resolved] if resolved is not None else None,
+            "counterfactuals": [c.to_dict() for c in cfs],
+        }
+        return payload, message
+
+
 class InferenceEngine:
     def __init__(self, model_name: str = PRIMARY_MODEL):
         self.model_name = model_name

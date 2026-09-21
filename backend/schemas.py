@@ -90,6 +90,51 @@ class CalibratedPredictResponse(PredictResponse):
     calibration_time_ms: float
 
 
+class CounterfactualChange(BaseModel):
+    feature: str
+    from_value: float = Field(..., description="Original value.")
+    to_value: float = Field(..., description="Counterfactual value.")
+    direction: str = Field(..., description='"increase" or "decrease".')
+    delta: float
+    normalised_delta: float = Field(
+        ..., description="|delta| divided by the feature's 1st-99th percentile span."
+    )
+
+
+class CounterfactualItem(BaseModel):
+    changes: list[CounterfactualChange]
+    n_features_changed: int
+    total_normalised_change: float
+    predicted_class: int
+    predicted_label: str
+    calibrated_probability: float
+    margin: float
+    target_reached: bool
+
+
+class CounterfactualRequest(BaseModel):
+    features: CTGFeatures
+    target_class: int | None = Field(
+        None, description="0/1/2. Defaults to the next-less-severe class."
+    )
+    k: int = Field(3, ge=1, le=5, description="Maximum number of counterfactuals.")
+
+
+class CounterfactualResponse(BaseModel):
+    original_class: int
+    original_label: str
+    original_probability: float
+    target_class: int | None
+    target_label: str | None
+    counterfactuals: list[CounterfactualItem]
+    message: str = Field(
+        ..., description="Explains the result, including why none was found."
+    )
+    tau: float
+    calibration_variant: str
+    elapsed_ms: float
+
+
 class CalibrationResponse(BaseModel):
     """Everything the frontend needs to render the calibration story."""
 
