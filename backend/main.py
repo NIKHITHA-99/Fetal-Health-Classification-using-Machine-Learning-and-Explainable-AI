@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from inference import CounterfactualService, InferenceEngine
-from routers import calibration, counterfactual, explain, metrics, predict
+from routers import calibration, chat, counterfactual, explain, metrics, predict
 
 API_VERSION = "1.0.0"
 
@@ -103,3 +103,4 @@ app.include_router(explain.router, prefix="/api")
 app.include_router(metrics.router, prefix="/api")
 app.include_router(calibration.router, prefix="/api")
 app.include_router(counterfactual.router, prefix="/api")
+app.include_router(chat.router, prefix="/api")

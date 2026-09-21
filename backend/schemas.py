@@ -135,6 +135,49 @@ class CounterfactualResponse(BaseModel):
     elapsed_ms: float
 
 
+class ChatMessage(BaseModel):
+    role: str = Field(..., description='"user" or "assistant".')
+    content: str
+
+
+class ChatShapItem(BaseModel):
+    feature: str
+    value: float
+    shap_value: float
+    direction: str = Field(..., description='"toward" or "against" the predicted class.')
+
+
+class ChatCaseContext(BaseModel):
+    """The model output the Predict page is ALREADY showing.
+
+    The backend does not recompute any of this. It is echoed back from the
+    frontend so the assistant can only ever describe what the user can see --
+    the assistant and the UI can never disagree about a number.
+    """
+
+    predicted_class: int
+    predicted_label: str
+    calibrated_probabilities: dict[str, float]
+    margin: float
+    abstain: bool
+    tau: float
+    top_shap: list[ChatShapItem] = Field(default_factory=list)
+    counterfactual: dict[str, Any] | None = None
+
+
+class ChatRequest(BaseModel):
+    features: CTGFeatures
+    case: ChatCaseContext
+    messages: list[ChatMessage] = Field(..., min_length=1)
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    ollama_available: bool
+    model: str
+    elapsed_ms: float
+
+
 class CalibrationResponse(BaseModel):
     """Everything the frontend needs to render the calibration story."""
 
