@@ -36,7 +36,7 @@ else
   PY="python3"
 fi
 
-TOTAL=11
+TOTAL=13
 PASSED=0
 FAILED=0
 SKIPPED=0
@@ -132,6 +132,8 @@ read -r -d '' ROW <<'JSON'
 JSON
 
 BATCH="{\"samples\": [${ROW}, ${ROW}]}"
+# Counterfactual: the Pathological demo case, target Normal (class 0).
+CF_BODY="{\"features\": ${ROW}, \"target_class\": 0, \"k\": 3}"
 JSON_HDR='Content-Type: application/json'
 
 # ---- run --------------------------------------------------------------------
@@ -163,6 +165,14 @@ check_http 10 "POST /api/predict/batch" '"predictions"' \
   -X POST "$BASE_URL/api/predict/batch" -H "$JSON_HDR" -d "$BATCH"
 check_http 11 "POST /api/explain"       '"per_class"' \
   -X POST "$BASE_URL/api/explain"       -H "$JSON_HDR" -d "$ROW"
+
+# ---- FC4/FA3 additions ----
+check_http 12 "GET /api/calibration"    '"chosen_variant"' \
+  "$BASE_URL/api/calibration" -H "$JSON_HDR"
+# The counterfactual search runs a multi-restart greedy sweep; allow it room.
+CURL_TIMEOUT="${CF_TIMEOUT:-180}" \
+check_http 13 "POST /api/counterfactual" '"counterfactuals"' \
+  -X POST "$BASE_URL/api/counterfactual" -H "$JSON_HDR" -d "$CF_BODY"
 
 # Check 10 must also report n == 2.
 if [[ $FAILED -eq 0 || " ${FAILURES[*]:-} " != *"POST /api/predict/batch"* ]]; then
