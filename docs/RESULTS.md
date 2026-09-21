@@ -232,3 +232,83 @@ Generated into `artifacts/` by `src/evaluate.py` and `src/explain.py`:
 - `artifacts/waterfall_Normal.png` — local waterfall, Normal demo case
 - `artifacts/waterfall_Suspect.png` — local waterfall, Suspect demo case
 - `artifacts/waterfall_Pathological.png` — local waterfall, Pathological demo case
+
+## 8. Probability calibration
+
+Held-out test set, n = 426, 10 equal-width bins. ECE is computed
+one-vs-rest per class and macro-averaged; overall ECE bins the top-class confidence.
+Source: `artifacts/calibration.json`.
+
+| Variant | Macro ECE | Overall ECE | Brier (OvR mean) | Macro-F1 | Accuracy |
+|---|---|---|---|---|---|
+| `uncalibrated` | 0.0210 | 0.0138 | 0.0292 | 0.9056 | 0.9460 |
+| `sigmoid (served)` | 0.0237 | 0.0396 | 0.0293 | 0.9035 | 0.9460 |
+| `isotonic` | 0.0143 | 0.0138 | 0.0293 | 0.8881 | 0.9390 |
+
+Per-class one-vs-rest ECE:
+
+| Variant | Normal | Suspect | Pathological |
+|---|---|---|---|
+| `uncalibrated` | 0.0274 | 0.0226 | 0.0129 |
+| `sigmoid (served)` | 0.0372 | 0.0221 | 0.0117 |
+| `isotonic` | 0.0117 | 0.0187 | 0.0126 |
+
+**Served variant: `sigmoid`.** Isotonic achieved the lower macro ECE (0.0143 vs sigmoid 0.0237) but collapsed the 426 test cases onto only 157 distinct margin values -- the overfitting that isotonic regression is expected to show on a small (~1,700-row) training set, where the step-function calibrator is fitted on only 141 Pathological cases. Sigmoid (Platt scaling) is the standard, better-motivated choice for limited data: it is a smooth two-parameter map, so it preserves a graded margin distribution and yields more usable coverage under a margin-based abstention rule. Sigmoid is therefore preferred here despite its marginally higher ECE.
+
+Selection criterion of record: sigmoid (Platt) fixed as the served calibrator: standard choice for a small training set and preserves a graded margin distribution for abstention.
+
+## 9. Abstention sweep
+
+Margin = top probability - second-highest probability, on the sigmoid model. A case with
+margin below τ is referred for specialist review. Swept [0.00, 0.90] step 0.02. Source: `artifacts/abstention_sweep.csv`.
+
+| τ | Coverage | n covered | n referred | Covered accuracy | Covered macro-F1 | Referred that were errors | Errors caught |
+|---|---|---|---|---|---|---|---|
+| 0.00 | 1.0000 | 426 | 0 | 0.9460 | 0.9035 | — | 0.0% |
+| 0.10 | 0.9930 | 423 | 3 | 0.9456 | 0.9028 | 0.0% | 0.0% |
+| 0.20 | 0.9836 | 419 | 7 | 0.9499 | 0.9065 | 28.6% | 8.7% |
+| 0.30 | 0.9718 | 414 | 12 | 0.9541 | 0.9109 | 33.3% | 17.4% |
+| 0.40 | 0.9554 | 407 | 19 | 0.9631 | 0.9243 | 42.1% | 34.8% |
+| 0.50 | 0.9507 | 405 | 21 | 0.9654 | 0.9269 | 42.9% | 39.1% |
+| 0.60 | 0.9319 | 397 | 29 | 0.9647 | 0.9221 | 31.0% | 39.1% |
+| 0.70 | 0.9131 | 389 | 37 | 0.9692 | 0.9282 | 29.7% | 47.8% |
+| 0.74 **←chosen** | 0.9038 | 385 | 41 | 0.9740 | 0.9356 | 31.7% | 56.5% |
+| 0.80 | 0.8920 | 380 | 46 | 0.9789 | 0.9438 | 32.6% | 65.2% |
+| 0.90 | 0.7042 | 300 | 126 | 0.9900 | 0.3317 | 15.9% | 87.0% |
+
+Rows shown at 0.10 intervals plus the chosen threshold; the full 46-row sweep is in the CSV.
+
+**Recommended τ = 0.74** — lowest tau meeting covered accuracy >= 0.97 and coverage >= 0.80. Knee fallback used: no. τ on sweep boundary: no.
+
+> At tau=0.74, 90.4% of cases are auto-classified at 97.4% accuracy, and the remaining 9.6% are referred for specialist review, of which 31.7% would have been model errors.
+
+Baseline without abstention: 0.9460 accuracy, macro-F1 0.9035, 23 errors over 426 cases.
+
+## 10. Counterfactual explanations
+
+Stratified sample of 60 held-out test cases (20 per true class, seed 42), targeting the
+next-less-severe class. 24 sampled cases are predicted Normal and have no
+less-severe target, leaving 36 applicable cases. Source: `artifacts/cf_evaluation.json`.
+
+| Metric | Value |
+|---|---|
+| Validity rate | 100.0% |
+| Sparsity (mean features changed) | 2.22 |
+| Proximity (mean normalised distance) | 1.4312 |
+| Plausibility | 100.0% |
+| Mean latency per case | 2678 ms |
+| Counterfactuals returned | 64 |
+
+By predicted class:
+
+| Predicted class | n | Found | Validity | Sparsity |
+|---|---|---|---|---|
+| Suspect | 15 | 15 | 100.0% | 1.20 |
+| Pathological | 21 | 21 | 100.0% | 2.95 |
+
+> Valid counterfactuals were found for 100% of cases, changing a mean of 2.22 features.
+
+Constraints are read from `artifacts/cf_constraints.json (training split only)`: 13 of 21 features are integer-valued and may only take integer
+values; `severe_decelerations` is frozen. Plausibility is 100% by
+construction and re-verified independently in `src/evaluate_counterfactual.py`; any value
+below 100% would indicate the validity guard is broken.

@@ -176,8 +176,16 @@ flowchart TD
     D --> E1["Class prediction<br/>Normal / Suspect / Pathological"]
     D --> E2["SHAP explanation<br/>KernelExplainer, nsamples=200"]
 
-    E1 --> F["Clinical decision support<br/>prediction + per-feature attribution"]
+    E1 --> G["Calibration (sigmoid)<br/>macro ECE 0.0210 -> 0.0237"]
+    G --> H{"Abstention gate<br/>margin &lt; τ = 0.74?"}
+    H -->|"yes — 9.6%"| R["Refer to specialist"]
+    H -->|"no — 90.4% @ 97.4% acc"| F
+
     E2 --> F
+    G --> C9["Counterfactual generator<br/>constraint-guarded search"]
+    C9 --> F
+
+    F["Clinical decision support<br/>prediction + attribution + what-would-change"]
 ```
 
 ### Serving architecture
@@ -194,9 +202,11 @@ flowchart LR
         R1["/api/predict<br/>/api/predict/batch"]
         R2["/api/explain<br/>/api/explain/global"]
         R3["/api/metrics<br/>/api/features<br/>/api/examples<br/>/api/health"]
+        R4["/api/predict/calibrated<br/>/api/counterfactual<br/>/api/calibration"]
         ENG["InferenceEngine<br/>built once in lifespan,<br/>explainer warmed at startup"]
         R1 --> ENG
         R2 --> ENG
+        R4 --> ENG
     end
 
     subgraph ART["Frozen artifacts (read-only)"]
@@ -290,7 +300,7 @@ See the compose file for the port and origin configuration.
 
 ## API reference
 
-Eight endpoints, all under the `/api` prefix. Interactive **Swagger UI at `/docs`**; OpenAPI
+Eleven endpoints, all under the `/api` prefix. Interactive **Swagger UI at `/docs`**; OpenAPI
 schema at `/openapi.json`. Full request/response examples: [`docs/API.md`](docs/API.md).
 
 | Method | Path | Purpose |
@@ -303,6 +313,9 @@ schema at `/openapi.json`. Full request/response examples: [`docs/API.md`](docs/
 | `GET` | `/api/features` | Metadata and training-range bounds for all 21 features |
 | `GET` | `/api/metrics` | Ten-model ranked table, confusion matrices, per-class reports |
 | `GET` | `/api/health` | Model-loaded status, primary model name, library versions |
+| `POST` | `/api/predict/calibrated` | `/api/predict` plus calibrated probabilities, margin, and the abstain flag |
+| `POST` | `/api/counterfactual` | Constraint-guarded counterfactuals toward a target class |
+| `GET` | `/api/calibration` | Calibration report, abstention threshold, full τ sweep, figure paths |
 
 Prediction inputs are validated against per-feature training-set `min`/`max`, so an
 out-of-range value returns `422` rather than being silently extrapolated. Errors are normalised
@@ -325,7 +338,13 @@ fetal-health-ctg/
 │   ├── ensemble.py              # M3: weighted soft-voting ensemble
 │   ├── ensemble_variants.py     # M3b: seven-configuration weighting ablation
 │   ├── evaluate.py              # M4: the only module that reads the test split
-│   └── explain.py               # M5: global and local SHAP
+│   ├── explain.py               # M5: global and local SHAP
+│   ├── calibrate.py             # FC1: sigmoid + isotonic calibration of the ensemble
+│   ├── evaluate_calibration.py  # FC2: ECE / Brier / reliability on the test split
+│   ├── abstention.py            # FC3/FC6: margin-threshold sweep and τ selection
+│   ├── cf_constraints.py        # FA1: per-feature counterfactual constraint table
+│   ├── counterfactual.py        # FA2: constraint-guarded counterfactual search
+│   └── evaluate_counterfactual.py  # FA5: validity / sparsity / plausibility report
 ├── models/                      # 11 frozen .pkl artifacts (3 base + 8 ensemble)
 ├── artifacts/                   # metrics, rankings, figures, cached demo cases
 │   ├── metrics.json             # full per-model metrics, CIs, McNemar tables
@@ -351,6 +370,105 @@ fetal-health-ctg/
 ├── notebooks/                   # empty; exploratory-notebook slot from the M0 scaffold
 └── requirements.txt             # pinned Python dependencies
 ```
+
+---
+
+## Extensions beyond the baseline
+
+The baseline result is a negative one: no ensemble significantly outperforms tuned
+XGBoost. The contributions of this project are therefore not an accuracy win but three
+things built on top of that honest baseline — explanation, calibrated uncertainty with
+safe deferral, and actionable counterfactual guidance.
+
+### Probability calibration and safe abstention
+
+A classifier that reports 0.93 confidence should be right about 93% of the time. The
+served ensemble is wrapped in `CalibratedClassifierCV` (`src/calibrate.py`), fitted on
+out-of-fold predictions across all 1,700 training rows — no separate hold-out, which
+would have left roughly 28 of the 141 Pathological training cases to fit the
+calibration map on.
+
+Two calibrators were evaluated on the held-out test set (n = 426,
+10 bins, `src/evaluate_calibration.py`):
+
+| Variant | Macro ECE | Overall ECE | Brier | Macro-F1 | Accuracy |
+|---|---|---|---|---|---|
+| Uncalibrated | 0.0210 | 0.0138 | 0.0292 | 0.9056 | 0.9460 |
+| **Sigmoid (served)** | **0.0237** | 0.0396 | 0.0293 | 0.9035 | 0.9460 |
+| Isotonic | 0.0143 | 0.0138 | 0.0293 | 0.8881 | 0.9390 |
+
+**Sigmoid is served despite isotonic's lower ECE**, and the reason is recorded in
+`artifacts/calibration.json`: Isotonic achieved the lower macro ECE (0.0143 vs sigmoid 0.0237) but collapsed the 426 test cases onto only 157 distinct margin values -- the overfitting that isotonic regression is expected to show on a small (~1,700-row) training set, where the step-function calibrator is fitted on only 141 Pathological cases. Sigmoid (Platt scaling) is the standard, better-motivated choice for limited data: it is a smooth two-parameter map, so it preserves a graded margin distribution and yields more usable coverage under a margin-based abstention rule. Sigmoid is therefore preferred here despite its marginally higher ECE.
+
+Reliability curves for both are in [`artifacts/calibration_reliability.png`](artifacts/calibration_reliability.png).
+
+**Abstention.** Rather than forcing a label on every reading, the system declines to
+classify when its two leading classes are too close to separate. The decision margin is
+the top calibrated probability minus the second-highest; a case with margin below τ is
+referred for specialist review. τ was selected by sweeping
+[0.00, 0.90] in steps of 0.02 and taking the lowest
+threshold reaching ≥ 0.97 accuracy on covered cases at ≥ 0.80 coverage
+(`src/abstention.py`):
+
+| | Value |
+|---|---|
+| Recommended τ | **0.74** |
+| Coverage (auto-classified) | 90.4% (385 of 426 cases) |
+| Accuracy on covered cases | **97.4%** |
+| Macro-F1 on covered cases | 0.9356 |
+| Referred for review | 9.6% (41 cases) |
+| Of those, would have been errors | 31.7% (13 cases) |
+| Model errors caught by referral | 56.5% |
+
+At tau=0.74, 90.4% of cases are auto-classified at 97.4% accuracy, and the remaining 9.6% are referred for specialist review, of which 31.7% would have been model errors. Against a base error rate of
+5.4%, the referred group is
+5.9× enriched for
+errors — the rule is selecting genuinely hard cases, not firing at random. The chosen τ
+is strictly interior to the swept range, so it was selected by the data rather than by
+where the search stopped.
+
+The clinical framing matters: an uncertain CTG reading is referred to a specialist
+rather than guessed at. The curve is in [`artifacts/abstention_curve.png`](artifacts/abstention_curve.png).
+
+### Counterfactual explanations
+
+SHAP explains *why* a reading was classified as it was. A counterfactual explains *what
+would have to change* for it to be classified differently — descriptive versus
+prescriptive.
+
+`src/counterfactual.py` runs a constraint-guarded greedy search with random restarts over
+the calibrated model, minimising the number of features changed. Every candidate is
+bounded by a constraint table derived from the **training split only**
+(`src/cf_constraints.py`, [`artifacts/cf_constraints.json`](artifacts/cf_constraints.json)):
+
+- values must stay inside the feature's 1st–99th percentile training range (percentiles,
+  not raw min/max, so one outlier cannot define a bound);
+- the 13 integer-valued features of 21 may only take integer values;
+- `severe_decelerations` is **frozen** — severe_decelerations is non-zero in only 7 of 2126 source rows; it is a structural zero, so moving it would produce a counterfactual resting on a value the model has effectively never observed.
+- a counterfactual must reach the target class *with margin above τ*, so it can never
+  land in the abstention band.
+
+Nothing is returned that has not been re-scored through the model and re-checked against
+every constraint. If nothing survives, the API returns an empty list with a reason; the
+constraints are never relaxed to manufacture an answer.
+
+Measured over a stratified sample of 60 held-out test cases
+(`src/evaluate_counterfactual.py`, [`artifacts/cf_evaluation.json`](artifacts/cf_evaluation.json)):
+
+| Metric | Value | Meaning |
+|---|---|---|
+| Validity rate | **100.0%** | at least one valid counterfactual reaching the target |
+| Sparsity | **2.22** features | mean number of features changed |
+| Proximity | 1.4312 | mean normalised distance moved |
+| Plausibility | 100.0% | fraction satisfying every constraint |
+| Mean latency | 2678 ms | per case, 60 cases |
+
+> Valid counterfactuals were found for 100% of cases, changing a mean of 2.22 features.
+
+Plausibility is 100% by construction — the validity guard re-checks
+before returning — and `src/evaluate_counterfactual.py` re-verifies it independently, so
+a value below 100% would be a bug report rather than a statistic.
+
 
 ---
 

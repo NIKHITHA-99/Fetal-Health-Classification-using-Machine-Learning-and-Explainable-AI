@@ -1,7 +1,7 @@
 # API reference
 
 FastAPI backend serving the frozen `ensemble_softmax` weighted soft-voting ensemble.
-All eight endpoints are mounted under the `/api` prefix.
+All eleven endpoints are mounted under the `/api` prefix.
 
 - **Base URL (local):** `http://localhost:8000`
 - **Interactive docs (Swagger UI):** `http://localhost:8000/docs`
@@ -24,6 +24,9 @@ long array is elided with an explicit marker.
 | 6 | `GET` | `/api/features` | Metadata + train-range bounds for all 21 features |
 | 7 | `GET` | `/api/metrics` | Ten-model ranked table, confusion matrices, per-class reports |
 | 8 | `GET` | `/api/health` | Model-loaded status and library versions |
+| 9 | `POST` | `/api/predict/calibrated` | `/api/predict` plus calibrated probabilities, margin and abstain flag |
+| 10 | `POST` | `/api/counterfactual` | Constraint-guarded counterfactuals toward a target class |
+| 11 | `GET` | `/api/calibration` | Calibration report, abstention threshold, full tau sweep, figure paths |
 
 ### Input contract
 
@@ -467,6 +470,259 @@ Liveness plus the exact library versions the predictions were produced under. `s
   }
 }
 ```
+
+---
+
+## 9. `POST /api/predict/calibrated`
+
+A strict superset of `/api/predict`: every field that endpoint returns, including the
+full SHAP block, plus calibrated probabilities and the abstention decision.
+`/api/predict` itself is unchanged.
+
+The SHAP block still explains the **uncalibrated** ensemble that produced
+`predicted_label`; calibration is a monotone reshaping of the probability scale applied
+afterwards, and the explainer is built over that base model. The abstention decision
+uses the **calibrated** margin, matching how tau was chosen offline.
+
+**Request:** the 21 features, exactly as `/api/predict` (see §1).
+
+**Response** `200` (21 SHAP entries, first 2 shown):
+
+```json
+{
+  "predicted_class": 2,
+  "predicted_label": "Pathological",
+  "probabilities": {
+    "Normal": 0.004135736924043543,
+    "Suspect": 0.061201461714419786,
+    "Pathological": 0.9346627841848278
+  },
+  "confidence": 0.9346627841848278,
+  "shap_values": [
+    {
+      "feature": "baseline value",
+      "value": 151.0,
+      "shap_value": 0.04639975050345571
+    },
+    {
+      "feature": "accelerations",
+      "value": 0.0,
+      "shap_value": 0.054292087978807954
+    },
+    "... 19 more features elided ..."
+  ],
+  "base_value": 0.053195087314906395,
+  "inference_time_ms": 187.219,
+  "calibrated_probabilities": {
+    "Normal": 0.050594295305915436,
+    "Suspect": 0.025578489911194796,
+    "Pathological": 0.9238272147828898
+  },
+  "calibrated_predicted_class": 2,
+  "calibrated_predicted_label": "Pathological",
+  "calibrated_confidence": 0.9238272147828898,
+  "margin": 0.8732329194769743,
+  "abstain": false,
+  "tau": 0.74,
+  "recommended_action": "auto-classify",
+  "calibration_variant": "sigmoid",
+  "calibration_time_ms": 144.262
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `calibrated_probabilities` | Probabilities from the served calibrated model |
+| `margin` | Top calibrated probability minus the second-highest |
+| `abstain` | `true` when `margin < tau`: refer for specialist review |
+| `tau` | Recommended abstention threshold, read from `artifacts/abstention.json` |
+| `recommended_action` | `"auto-classify"` or `"refer to specialist"` |
+| `calibration_variant` | Which calibrator is served (`sigmoid`) |
+
+---
+
+## 10. `POST /api/counterfactual`
+
+What would have to change for this reading to be classified differently. Every returned
+counterfactual has been re-scored through the model and re-checked against the
+training-derived constraint table: values inside the 1st-99th percentile range, integer
+features integer, immutable features untouched, and the target class reached with margin
+above tau (so a counterfactual can never land in the abstention band).
+
+If nothing survives the guard, `counterfactuals` is empty and `message` explains why.
+The constraints are never relaxed to manufacture a result.
+
+**Request** — the Pathological demo case, target `0` (Normal):
+
+```json
+{
+  "features": {
+    "baseline value": 151.0,
+    "accelerations": 0.0,
+    "fetal_movement": 0.002,
+    "...": "18 more features elided"
+  },
+  "target_class": 0,
+  "k": 3
+}
+```
+
+`target_class` is optional and defaults to the next-less-severe class
+(Pathological -> Suspect -> Normal). `k` is 1-5, default 3.
+
+**Response** `200`:
+
+```json
+{
+  "original_class": 2,
+  "original_label": "Pathological",
+  "original_probability": 0.9238272147828898,
+  "target_class": 0,
+  "target_label": "Normal",
+  "counterfactuals": [
+    {
+      "changes": [
+        {
+          "feature": "abnormal_short_term_variability",
+          "from_value": 81.0,
+          "to_value": 16.0,
+          "direction": "decrease",
+          "delta": -65.0,
+          "normalised_delta": 1.0
+        }
+      ],
+      "n_features_changed": 1,
+      "total_normalised_change": 1.0,
+      "predicted_class": 0,
+      "predicted_label": "Normal",
+      "calibrated_probability": 0.9294789543298357,
+      "margin": 0.8659095571029721,
+      "target_reached": true
+    },
+    {
+      "changes": [
+        {
+          "feature": "accelerations",
+          "from_value": 0.0,
+          "to_value": 0.015000000000000001,
+          "direction": "increase",
+          "delta": 0.015000000000000001,
+          "normalised_delta": 1.0000000000000002
+        },
+        {
+          "feature": "uterine_contractions",
+          "from_value": 0.0,
+          "to_value": 0.008700000000000001,
+          "direction": "increase",
+          "delta": 0.008700000000000001,
+          "normalised_delta": 0.790909090909091
+        }
+      ],
+      "n_features_changed": 2,
+      "total_normalised_change": 1.7909090909090912,
+      "predicted_class": 0,
+      "predicted_label": "Normal",
+      "calibrated_probability": 0.9264082496111936,
+      "margin": 0.8823595235020506,
+      "target_reached": true
+    }
+  ],
+  "message": "2 validated counterfactual(s) toward Normal.",
+  "tau": 0.74,
+  "calibration_variant": "sigmoid",
+  "elapsed_ms": 6382.641
+}
+```
+
+Each change records `from_value`, `to_value`, `direction`, the raw `delta` and a
+`normalised_delta` (|delta| over the feature's 1st-99th percentile span), so changes to
+features on wildly different scales stay comparable. Counterfactuals are ordered by
+sparsity first, then total normalised change.
+
+**Latency note:** this search is slow relative to prediction -- 6383 ms here
+versus ~120 ms for `/api/predict`. Each greedy step batch-scores every legal
+single-feature move across multiple restarts. The UI runs it on an explicit button
+press, not live on input.
+
+---
+
+## 11. `GET /api/calibration`
+
+The offline calibration and abstention analysis, served so the frontend can render it
+without re-deriving anything. Read straight from `artifacts/`; no model call.
+
+**Response** `200` (heavily truncated -- see `docs/RESULTS.md` for the full tables):
+
+```json
+{
+  "calibration": {
+    "n_test": 426,
+    "n_bins": 10,
+    "chosen_variant": "sigmoid",
+    "selection_criterion": "sigmoid (Platt) fixed as the served calibrator: standard choice for a small training set and preserves a graded margin distribution for abstention",
+    "variant_choice_rationale": "Isotonic achieved the lower macro ECE (0.0143 vs sigmoid 0.0237) but collapsed the 426 test cases onto only 157 distinct margin values -- the overfitting that i ...(truncated)",
+    "lowest_ece_variant": "isotonic",
+    "chosen_is_lowest_ece": false,
+    "sigmoid": {
+      "ece": {
+        "Normal": 0.037249322680096716,
+        "Suspect": 0.022051776427265815,
+        "Pathological": 0.011701702189234876,
+        "macro": 0.023667600432199135
+      },
+      "overall_ece": 0.03958781131919249,
+      "brier_ovr_mean": 0.029296214739518517,
+      "macro_f1": 0.9035125097769622,
+      "accuracy": 0.9460093896713615,
+      "bins": "... reliability bins elided ..."
+    },
+    "uncalibrated": "... same shape ...",
+    "isotonic": "... same shape ..."
+  },
+  "abstention": {
+    "model_variant": "sigmoid",
+    "margin_definition": "top probability - second-highest probability",
+    "selection_rule": "lowest tau meeting covered accuracy >= 0.97 and coverage >= 0.80",
+    "used_knee_fallback": false,
+    "tau_on_sweep_boundary": false,
+    "chosen": {
+      "tau": 0.74,
+      "coverage": 0.903755868544601,
+      "n_covered": 385.0,
+      "n_abstained": 41.0,
+      "covered_accuracy": 0.974025974025974,
+      "covered_macro_f1": 0.9356473474120532,
+      "covered_errors": 10.0,
+      "abstained_errors": 13.0,
+      "abstention_precision": 0.3170731707317073,
+      "error_recall": 0.5652173913043478
+    },
+    "clinical_summary": "At tau=0.74, 90.4% of cases are auto-classified at 97.4% accuracy, and the remaining 9.6% are referred for specialist review, of which 31.7% would have been model errors."
+  },
+  "abstention_sweep": [
+    {
+      "tau": 0.0,
+      "coverage": 1.0,
+      "n_covered": 426,
+      "n_abstained": 0,
+      "covered_accuracy": 0.9460093896713616,
+      "covered_macro_f1": 0.9035125097769622,
+      "covered_errors": 23,
+      "abstained_errors": 0,
+      "abstention_precision": null,
+      "error_recall": 0.0
+    },
+    "... 45 more tau rows elided ..."
+  ],
+  "figures": {
+    "reliability_diagram": "artifacts/calibration_reliability.png",
+    "abstention_curve": "artifacts/abstention_curve.png"
+  }
+}
+```
+
+`figures` gives repo-relative paths to the generated PNGs; they are artifacts on disk,
+not served as static assets.
 
 ---
 
