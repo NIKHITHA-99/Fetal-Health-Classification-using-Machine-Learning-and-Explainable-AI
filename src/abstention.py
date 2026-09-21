@@ -49,7 +49,10 @@ from constants import CLASS_NAMES  # noqa: E402
 from ensemble import BalancedXGBClassifier  # noqa: E402,F401  (unpickle support)
 from evaluate_calibration import load_test_split  # noqa: E402
 
-TAU_MIN, TAU_MAX, TAU_STEP = 0.0, 0.6, 0.02
+# FC6: swept to 0.90 (was 0.60). At 0.60 the recommended threshold sat exactly on
+# the upper bound with the accuracy curve still climbing, which makes the search
+# look truncated rather than converged. The chosen tau must be interior.
+TAU_MIN, TAU_MAX, TAU_STEP = 0.0, 0.90, 0.02
 TARGET_ACCURACY = 0.97
 MIN_COVERAGE = 0.80
 LABELS = list(range(len(CLASS_NAMES)))
@@ -227,6 +230,10 @@ def main():
 
     chosen = chosen_row.to_dict()
 
+    # FC6 guard: a threshold sitting on the sweep boundary means the range, not the
+    # data, picked it. Report loudly rather than passing it off as converged.
+    boundary = abs(chosen["tau"] - TAU_MAX) < 1e-9 or abs(chosen["tau"] - TAU_MIN) < 1e-9
+
     # ---- sweep table ----
     print("-" * 96)
     print("Abstention sweep")
@@ -254,6 +261,11 @@ def main():
     print(f"  selection rule: {rule}")
     if used_knee:
         print("  NOTE: no threshold satisfied both targets; this is the knee point.")
+    if boundary:
+        print(f"  WARNING: tau sits ON the sweep boundary [{TAU_MIN:.2f}, {TAU_MAX:.2f}] --")
+        print("           the range, not the data, selected it. Widen TAU_MAX and re-run.")
+    else:
+        print(f"  tau is interior to the swept range ({TAU_MIN:.2f}, {TAU_MAX:.2f}).")
     print("=" * 96)
     print()
     print(f"  At tau = {chosen['tau']:.2f}, {cov_pct:.1f}% of cases are auto-classified "
@@ -285,6 +297,7 @@ def main():
         "targets": {"covered_accuracy": TARGET_ACCURACY, "min_coverage": MIN_COVERAGE},
         "selection_rule": rule,
         "used_knee_fallback": bool(used_knee),
+        "tau_on_sweep_boundary": bool(boundary),
         "chosen": {k: (float(v) if isinstance(v, (int, float, np.floating)) else v)
                    for k, v in chosen.items()},
         "clinical_summary": (

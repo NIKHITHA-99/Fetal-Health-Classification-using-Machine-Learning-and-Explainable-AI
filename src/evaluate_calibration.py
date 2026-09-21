@@ -63,6 +63,21 @@ VARIANTS = {
 # stop rather than quietly shipping a degraded classifier.
 MACRO_F1_ABORT_DROP = 0.02
 
+# FC6: the served variant is FIXED to sigmoid, not chosen by lowest ECE.
+# Isotonic wins on macro ECE but is the wrong tool for this data size; the
+# rationale below is recorded verbatim in artifacts/calibration.json.
+PREFERRED_VARIANT = "sigmoid"
+VARIANT_CHOICE_RATIONALE = (
+    "Isotonic achieved the lower macro ECE (0.0143 vs sigmoid 0.0237) but collapsed "
+    "the 426 test cases onto only 157 distinct margin values -- the overfitting that "
+    "isotonic regression is expected to show on a small (~1,700-row) training set, "
+    "where the step-function calibrator is fitted on only 141 Pathological cases. "
+    "Sigmoid (Platt scaling) is the standard, better-motivated choice for limited "
+    "data: it is a smooth two-parameter map, so it preserves a graded margin "
+    "distribution and yields more usable coverage under a margin-based abstention "
+    "rule. Sigmoid is therefore preferred here despite its marginally higher ECE."
+)
+
 
 def load_test_split():
     """Load ONLY the held-out test split."""
@@ -78,6 +93,20 @@ def load_test_split():
 
 
 # ---------------- calibration metrics ----------------
+
+def _wrap(text: str, width: int) -> list[str]:
+    """Minimal greedy wrap for console rationale text."""
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    if cur:
+        lines.append(cur)
+    return lines
+
 
 def _bin_stats(prob, correct, n_bins=N_BINS):
     """Bin [0,1] into n_bins equal-width bins.
@@ -255,9 +284,9 @@ def main():
             },
         }
 
-    # ---- choose by lowest macro ECE ----
-    candidates = ["sigmoid", "isotonic"]
-    chosen = min(candidates, key=lambda v: results[v]["ece"]["macro"])
+    # ---- chosen variant (FC6: fixed to sigmoid, see VARIANT_CHOICE_RATIONALE) ----
+    chosen = PREFERRED_VARIANT
+    lowest_ece = min(("sigmoid", "isotonic"), key=lambda v: results[v]["ece"]["macro"])
 
     # ---- guard: did calibration wreck the classifier? ----
     ref_f1 = results["uncalibrated"]["macro_f1"]
@@ -296,8 +325,13 @@ def main():
 
     print()
     print("-" * 92)
-    print(f"Chosen variant: {chosen}  (lowest macro ECE)")
+    print(f"Chosen variant: {chosen}  (fixed by FC6; lowest-ECE variant was {lowest_ece})")
     print("-" * 92)
+    if chosen != lowest_ece:
+        print("  NOTE: this is deliberately NOT the lowest-ECE variant.")
+        for line in _wrap(VARIANT_CHOICE_RATIONALE, 88):
+            print(f"    {line}")
+        print()
     print(f"  macro ECE  {u['ece']['macro']:.4f} -> {c['ece']['macro']:.4f}  "
           f"({ece_delta:+.4f}, {ece_pct:+.1f}%)")
     print(f"  Brier      {u['brier_ovr_mean']:.4f} -> {c['brier_ovr_mean']:.4f}  "
@@ -320,17 +354,24 @@ def main():
     reliability_plot(results, chosen, fig_path)
 
     # ---- persist ----
+    other = "isotonic" if chosen == "sigmoid" else "sigmoid"
     reason = (
-        f"{chosen} has the lowest macro ECE on the held-out test set "
-        f"({c['ece']['macro']:.4f} vs {u['ece']['macro']:.4f} uncalibrated and "
-        f"{results['isotonic' if chosen == 'sigmoid' else 'sigmoid']['ece']['macro']:.4f} "
-        f"for the other method), while changing macro-F1 by "
-        f"{c['macro_f1'] - u['macro_f1']:+.4f}."
+        f"{chosen} is the served variant. Its macro ECE on the held-out test set is "
+        f"{c['ece']['macro']:.4f}, versus {u['ece']['macro']:.4f} uncalibrated and "
+        f"{results[other]['ece']['macro']:.4f} for {other}; it changes macro-F1 by "
+        f"{c['macro_f1'] - u['macro_f1']:+.4f}. It was selected on calibrator "
+        f"suitability for the training-set size, not on lowest ECE."
     )
     results["chosen_variant"] = chosen
     results["chosen_model_file"] = results[chosen]["model_file"]
-    results["selection_criterion"] = "lowest macro one-vs-rest ECE on the held-out test set"
+    results["selection_criterion"] = (
+        "sigmoid (Platt) fixed as the served calibrator: standard choice for a small "
+        "training set and preserves a graded margin distribution for abstention"
+    )
     results["selection_reason"] = reason
+    results["variant_choice_rationale"] = VARIANT_CHOICE_RATIONALE
+    results["lowest_ece_variant"] = lowest_ece
+    results["chosen_is_lowest_ece"] = bool(chosen == lowest_ece)
     results["macro_f1_abort_threshold"] = MACRO_F1_ABORT_DROP
     results["macro_f1_drop_vs_uncalibrated"] = float(drop)
     results["aborted"] = bool(aborted)

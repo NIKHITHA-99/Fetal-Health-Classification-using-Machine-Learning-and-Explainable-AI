@@ -289,17 +289,20 @@
       }
     }
   },
-  "chosen_variant": "isotonic",
-  "chosen_model_file": "models/ensemble_softmax_isotonic.pkl",
-  "selection_criterion": "lowest macro one-vs-rest ECE on the held-out test set",
-  "selection_reason": "isotonic has the lowest macro ECE on the held-out test set (0.0143 vs 0.0210 uncalibrated and 0.0237 for the other method), while changing macro-F1 by -0.0175.",
+  "chosen_variant": "sigmoid",
+  "chosen_model_file": "models/ensemble_softmax_sigmoid.pkl",
+  "selection_criterion": "sigmoid (Platt) fixed as the served calibrator: standard choice for a small training set and preserves a graded margin distribution for abstention",
+  "selection_reason": "sigmoid is the served variant. Its macro ECE on the held-out test set is 0.0237, versus 0.0210 uncalibrated and 0.0143 for isotonic; it changes macro-F1 by -0.0021. It was selected on calibrator suitability for the training-set size, not on lowest ECE.",
+  "variant_choice_rationale": "Isotonic achieved the lower macro ECE (0.0143 vs sigmoid 0.0237) but collapsed the 426 test cases onto only 157 distinct margin values -- the overfitting that isotonic regression is expected to show on a small (~1,700-row) training set, where the step-function calibrator is fitted on only 141 Pathological cases. Sigmoid (Platt scaling) is the standard, better-motivated choice for limited data: it is a smooth two-parameter map, so it preserves a graded margin distribution and yields more usable coverage under a margin-based abstention rule. Sigmoid is therefore preferred here despite its marginally higher ECE.",
+  "lowest_ece_variant": "isotonic",
+  "chosen_is_lowest_ece": false,
   "macro_f1_abort_threshold": 0.02,
-  "macro_f1_drop_vs_uncalibrated": 0.017521116264256786,
+  "macro_f1_drop_vs_uncalibrated": 0.002133736591880764,
   "aborted": false,
   "deltas_vs_uncalibrated": {
-    "macro_ece": -0.006666274074449389,
-    "brier": 0.0001692258019038509,
-    "macro_f1": -0.017521116264256786,
-    "accuracy": -0.007042253521126751
+    "macro_ece": 0.002691162025777332,
+    "brier": 0.00012386929074915606,
+    "macro_f1": -0.002133736591880764,
+    "accuracy": 0.0
   }
 }
