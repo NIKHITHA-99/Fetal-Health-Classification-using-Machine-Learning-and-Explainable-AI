@@ -11,3 +11,18 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies
+node_modules/
+
+# Build files
+dist/
+build/
+
+# Testing
+.pytest_cache/
